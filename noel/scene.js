@@ -300,8 +300,9 @@ function fairy(){
  let [tx,ty]=perch()
  let scale=S*(mobile?.00039:.000419)*(1-(mobile?.34:.2)*spread)
  if(follow){
-  tx=clamp(px-320*scale,340*scale,W-355*scale)
-  ty=clamp(py+210*scale,370*scale,H-290*scale)
+  const [tipX,tipY]=film.wandTip(elfClock)
+  tx=clamp(px-tipX*scale,340*scale,W-(tipX+43)*scale)
+  ty=clamp(py-tipY*scale,370*scale,H-290*scale)
  }
  let f=1-exp(-dt*(follow?7:2.6))
  fx=mix(fx??tx,tx,f);fy=mix(fy??ty,ty,f)

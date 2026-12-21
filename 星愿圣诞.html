@@ -27,9 +27,8 @@ h1{font:inherit;margin:0;background:linear-gradient(133deg,#ebb868 4%,#fff9d6 31
 h1 span{font-size:1.02em}
 i{position:absolute;width:.18em;height:.26em;background:#ffdf93;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 57%,50% 100%,40% 57%,0 50%,40% 40%)}
 i:nth-child(2){top:39%;left:5%}i:nth-child(3){right:8%;top:24%}i:nth-child(4){right:5%;top:21%;scale:.48}
-main p{font:clamp(14px,1.22vw,22px) "Songti SC","STSong",serif;letter-spacing:.14em;margin:0 0 2.05em;white-space:nowrap;text-shadow:0 1px 10px #020b1c,0 1px 4px #020b1c}
+main p{font:clamp(14px,1.22vw,22px) "Songti SC","STSong",serif;letter-spacing:.14em;margin:0;white-space:nowrap;text-shadow:0 1px 10px #020b1c,0 1px 4px #020b1c}
 .actions{justify-content:center;gap:clamp(20px,2.2vw,40px)}
-main button{pointer-events:auto}
 .gold{background:linear-gradient(115deg,#fff0bf,#f9d18a 80%);height:clamp(46px,5.9vh,62px);padding:0 clamp(20px,2vw,38px);color:#42280d;font-weight:550;box-shadow:0 0 36px #ffbf5136,inset 0 0 0 1px #fff2c8}
 .gold:hover,.gold:focus-visible{box-shadow:0 0 36px #ffbf516b;color:#4e2a08}
 .actions svg{width:23px;height:23px}
@@ -44,7 +43,6 @@ main button{pointer-events:auto}
 #notice{bottom:calc(5vh + 70px);left:50%;transform:translate(-50%,10px);padding:9px 19px;text-align:center;border-radius:40px;display:block;opacity:0;transition:.35s;pointer-events:none;font-size:14px;width:max-content;max-width:87%}
 #notice.on{opacity:1;transform:translate(-50%,0)}
 .busy main,.movie .dock,.movie nav button:not(#audio),.viewing .dock,.viewing header,.viewing #back{visibility:hidden;opacity:0}
-.busy main button{pointer-events:none}
 .busy:not(.movie,.camera) #back,.camera #stop,.movie #skip{display:flex}
 dialog{border-radius:25px;width:min(520px,90vw);color:inherit;background:#091934f5;padding:26px;text-align:center}
 dialog::backdrop{background:#01061291;backdrop-filter:blur(7px)}
@@ -59,15 +57,13 @@ header{top:max(19px,env(safe-area-inset-top))}
 .brand{font-size:26px;gap:4px}.brand svg{width:32px;height:32px}nav{gap:9px}nav button,#album,#back,#stop{height:36px;min-width:36px;font-size:12px}#album{padding:0 12px}nav svg{width:17px;height:17px}
 main{top:auto;bottom:calc(11.2dvh + 4px);left:50%;width:98%;transform:translateX(-50%);background:radial-gradient(ellipse,#010b20aa,transparent 72%)}
 .title{font-size:min(12vw,6.5dvh);transform:rotate(-4deg);margin-bottom:.4em}
-h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0 0 1.1em}
+h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0}
 .actions button{font-size:14px}.gold{height:42px}
 .dock{bottom:max(2dvh,env(safe-area-inset-bottom));height:clamp(52px,7.8dvh,72px);width:min(94%,490px);border-radius:30px}
 .dock button{font-size:11px;width:25%;padding:0;flex-direction:column;gap:4px}
 .dock svg{width:21px;height:21px}#notice{bottom:11dvh}#back,#stop{top:75px}
 }
 @media(max-width:740px) and (orientation:landscape){main p{font-size:12px;margin-bottom:1em}.title{font-size:12vh}.dock{height:40px;bottom:1vh}.dock button{font-size:11px;height:36px}.actions button{font-size:12px;height:36px}.brand{font-size:24px}header{top:2vh}nav button{height:35px;min-width:35px}}
-#quickHand{display:none;padding:0 17px}
-.busy:not(.camera,.viewing) nav #quickHand{display:flex;visibility:visible;opacity:1}
 .movie #skip{display:flex}
 .viewing #stop,.viewing main{visibility:hidden;opacity:0}
 #flip,.mini{position:fixed;left:0;top:0;transform-style:preserve-3d;pointer-events:none;will-change:transform;display:none}
@@ -81,9 +77,7 @@ h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0 0 1.
 .mini .backface{box-shadow:inset 0 0 0 2px #fce1a7,0 0 14px #ffce7066}
 .mini{filter:none}
 #world{cursor:grab}
-@media(max-width:650px){#quickHand{padding:0}#quickHand span{display:none}.busy #album span{display:none}.busy #album{padding:0}}
 .movie nav #album,.movie nav #size{display:none}
-.movie.camera #stop{display:flex}
 .viewing #stop,.viewing #back{pointer-events:none}
 </style>
 </head>
@@ -97,13 +91,11 @@ h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0 0 1.
 <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.7"/><path d="m3 17 5-4 3 2 5-5 5 5"/></symbol>
 <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
 <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke-width=".6"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 </defs></svg>
 <canvas id="world" aria-label="雪夜里的精灵和星光树，拖动旋转，点击树展开礼物，按住礼物查看照片"></canvas>
 <header><div class="brand"><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 1Q26 22 42 25Q26 26 25 49Q24 27 8 25Q24 23 25 1Z" fill="currentColor" stroke="none"/><path d="M14 11 36 39M36 11 14 39M3 25h44" stroke-width=".85"/><ellipse cx="25" cy="25" rx="17" ry="17" stroke-dasharray="1 4"/><path d="M40 3v10M35 8h10"/></svg>Noël</div>
 <nav>
-<button id="quickHand" aria-label="开启手势" title="开启手势"><svg><use href="#hand"/></svg><span>开启手势</span></button>
 <button id="album" aria-label="我的相册"><svg><use href="#photo"/></svg><span>我的相册</span></button>
 <button id="audio" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg><use href="#music"/></svg></button>
 <button id="size" aria-label="切换全屏" title="切换全屏"><svg><use href="#full"/></svg></button>
@@ -114,7 +106,6 @@ h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0 0 1.
 <i></i><i></i><i></i>
 </div>
 <p>拖动旋转星光树，按住礼物打开照片</p>
-<div class="actions"><button class="gold" id="start"><svg><use href="#hand"/></svg>开启手势</button><button id="prologue"><svg><use href="#play"/></svg>重播魔法</button></div>
 </main>
 <div class="dock" aria-label="手势和快捷操作">
 <button id="scatter" title="点击或张开手掌"><svg><use href="#hand"/></svg>张掌绽放</button>
@@ -784,9 +775,9 @@ function christmasFilm(makeCanvas) {
    let g=add(sh,lerp([156+6*float+15*run,-10+12*sin(3.6*T)-57*run],[165,-16],E(14.84,15.8)))
    g=lerp(g,add(sh,[149,-145]),charge)
    g=lerp(g,add(sh,[152+12*E(18.37,18.91),121]),swing)
-   g=lerp(g,add(sh,[154,-25+13*float]),rest)
+   g=lerp(g,add(sh,[208+5*sin(T*2.1),9+9*float]),rest)
    let wa=mix(-1.048-.07*float+.154*run,-1.87,charge)
-   wa=mix(mix(wa,1.18,down**2.35),-.36+.078*float,rest)
+   wa=mix(mix(wa,1.18,down**2.35),-1.435+.055*float,rest)
    let tip=add(g,v(wa,174)),legs=[]
    for(let i=0;i<2;i++){
      let r=i?1:-1,phase=j*PI+i*PI,reach=(1-cos(phase))*.5
@@ -905,7 +896,7 @@ function christmasFilm(makeCanvas) {
   let sh=a.B(near?-35:41,-115),anchor=add(a.g,v(a.wa,near?-18:18))
   let uncurl=near?smooth(18.58,18.83):0
   let leave=near?smooth(18.8,19.68):0
-  let free=add(sh,[-159-24*a.wind,96+19*sin(4*t)])
+  let free=add(sh,[-162-16*a.wind,82+13*sin(3.4*t)])
   let hand=lerp(anchor,free,leave)
   hand=plus(hand,-6*sin(leave*PI),44*sin(leave*PI))
   let d=sub(hand,sh),dist=len(d)
@@ -914,9 +905,17 @@ function christmasFilm(makeCanvas) {
   const bend=min((.36+.34*a.rest)*dist,sqrt(max(38,109*109-.25*dist*dist))*(near?.76:.52+.54*a.rest))
   let elbow=add(lerp(sh,hand,near?.49:.48),perp(d,bend*(near?1:1-.86*a.swing)))
   if(near){
-   let resting=add(sh,[-80,62-26*a.run])
+   let resting=add(sh,[-79,54+6*sin(3.4*t)])
    elbow=lerp(elbow,plus(resting,0,52*(1-leave)),leave)
    elbow=plus(elbow,-12*sin(leave*PI),29*sin(leave*PI))
+  }
+  // The forearm approaches the grip from below in the hovering pose.
+  // Limit the projected wrist bend as the wand rises after the strike.
+  if(!near){
+   const forearm=sub(hand,elbow)
+   const bearing=ang(forearm),neutral=a.wa+.99
+   const reach=mix(bearing,neutral,smooth(18.78,19.56))
+   elbow=sub(hand,v(reach,mix(len(forearm),104,smooth(18.78,19.56))))
   }
   let angle=ang(sub(hand,elbow)),wrist=add(hand,v(angle,-11))
   return {sh,hand,wrist,elbow,angle,uncurl,leave}
@@ -943,16 +942,28 @@ function christmasFilm(makeCanvas) {
   const flesh=()=>lg(6,-13,-5,16,...skin)
   save(hand,a.wa)
   if(!near){
-   // Far palm sits beyond the shaft. Its curled fingers are visible on this side.
-   svg('M-12 -7 Q-15 -12 -7 -13 L7 -12 Q17 -12 15 -3 L13 6 Q6 13 -5 11 Q-13 10 -12 -7Z',flesh(),edge,1.15)
+   // Work with the shaft upright in hand space. The palm enters from the
+   // lower left, the finger pads curl in from the right, the thumb sits on top.
+   save(U,PI/2)
+   svg('M-18 2 Q-10 -10 -2 -12 L6 -11 Q14 -8 11 7 Q10 15 -2 16 Q-10 16 -15 14',lg(-9,-12,0,16,'#ffe8ad','#ffc485','#df885c'),edge,1.1)
+   const folds=[
+    'M-4 6 Q1 7 8 7 C14 8 11 15 5 15 Q1 15 -3 12Z',
+    'M-3 0 Q3 0 10 1 C16 2 13 10 9 10 L-2 8 Q-5 6 -3 0Z',
+    'M-3 -6 Q4 -6 11 -5 C17 -4 15 4 10 4 L-3 2Z',
+    'M-2 -11 Q5 -12 10 -11 C16 -10 16 -3 11 -2 L-3 -3Z'
+   ]
    for(let i=0;i<4;i++){
-    save([-9.5+i*6.15,abs(i-1.65)*.98],-.14+i*.025,1,1-.066*abs(i-2))
-    svg('M-3.6 5.2 Q-4.5 -.5 -3.5 -6.5 C-3.1 -11.6 3.8 -11.1 3.65 -6.7 L3.2 3.8 Q2.4 10 -1.5 9 Q-3.4 8.9 -3.6 5.2Z',lg(0,-10,0,9,'#fff1ba','#ffd393','#ffa976','#db805b'),edge,.87)
-    svg('M-2.1 -5 Q-.7 -7.9 1.1 -6.7',null,'#fff4c8',1.1)
-    restore()
+    let top=6-5.95*i
+    svg(folds[i],lg(-2,top+5,13,top,'#b96249','#e69364','#ffbf88','#ffe2a3'),edge,.86)
    }
-   svg('M14 -6 Q18 3 11 9 Q6 13 -2 9 C-8 6 -6 1 -1 1 L6 2 Q9 -3 10 -5',lg(2,-3,7,12,'#ffe2a2','#ffbf80','#dd8157'),edge,1.1)
-   svg('M-3 4 Q-2 2.3 1 3.4',null,'#ffedbf',1.2)
+   // Thenar pad flows into the cuff. Only the tip of the bent thumb
+   // overlaps the stacked fingers, leaving the shaft behind the palm.
+   svg('M-18 2 C-11 -5 -10 -11 -2 -13 Q4 -15 11 -13 Q15 -12 14 -8 L14 -3 C14 1 9 1 8 -3 L7 -7 Q4 -5 2 -5 C1 1 -5 7 -11 9',lg(-6,-13,1,8,'#fff0bb','#ffcd91','#f5a46f','#eb9366'),edge,1.05)
+   svg('M-10 9 Q-5 8 -2 4',null,'#c27251',.9)
+   svg('M-4 -10 Q1 -13 9 -11.5',null,'#fff1bf',1.4)
+   svg('M10 -5 Q12 -6 13 -5 L13 -2 Q12 -.6 10 -2Z','#ffe2b5')
+   svg('M7 -7 Q9 -10 12 -10',null,'#cc7f59',.76)
+   restore()
   }else{
    // On the near hand we see the back of the palm and the knuckle line.
    let close=1-uncurl
@@ -1090,6 +1101,7 @@ function christmasFilm(makeCanvas) {
   save([ox,oy],0,k0);magic(a);restore();c.restore()
  }
  frame.impact=()=>camera(18.25).tip
+ frame.wandTip=time=>pose(time+27).tip
  frame.elf=(ctx,time,x,y,k,reach=0)=>{
    c=ctx;t=time+27
    let a=pose(t)
@@ -1407,8 +1419,9 @@ function fairy(){
  let [tx,ty]=perch()
  let scale=S*(mobile?.00039:.000419)*(1-(mobile?.34:.2)*spread)
  if(follow){
-  tx=clamp(px-320*scale,340*scale,W-355*scale)
-  ty=clamp(py+210*scale,370*scale,H-290*scale)
+  const [tipX,tipY]=film.wandTip(elfClock)
+  tx=clamp(px-tipX*scale,340*scale,W-(tipX+43)*scale)
+  ty=clamp(py-tipY*scale,370*scale,H-290*scale)
  }
  let f=1-exp(-dt*(follow?7:2.6))
  fx=mix(fx??tx,tx,f);fy=mix(fy??ty,ty,f)
@@ -1517,28 +1530,43 @@ requestAnimationFrame(draw)
 
 </script><script>
 const modal=document.querySelector('dialog'),video=document.querySelector('video')
-let messageTimer,playingMusic=false,savedMusic=false,soundChanged=false,audioCtx,heldBy=''
+let messageTimer,playingMusic=false,unlockMusic=false,soundRequest=0,audioCtx,heldBy=''
 function tell(message,duration=2700){
  clearTimeout(messageTimer);$('notice').textContent=message;$('notice').classList.toggle('on',!!message)
  messageTimer=setTimeout(()=>$('notice').classList.remove('on'),duration)
 }
 function mode(){
  body.classList.toggle('camera',handMode);body.classList.toggle('movie',playing)
- body.classList.toggle('busy',!!(handMode||target||guiding||playing))
+ body.classList.toggle('busy',!!(target||guiding||playing))
  body.classList.toggle('viewing',chosen>=0)
  for(let [id,v] of [['scatter',target],['lead',guiding],['pinchBtn',chosen>=0]])$(id).classList.toggle('active',!!v)
 }
-function sound(on){
+function audioState(on){
  playingMusic=on
  $('audio').setAttribute('aria-pressed',String(on))
- $('audio').title=on?'关闭音乐':'播放音乐';$('audio').setAttribute('aria-label',$('audio').title)
- music.loop=!playing;music.muted=!on;music.volume=playing?.82:.53
- if(on){
-  if(playing)music.currentTime=castStart+introTime
-  music.play().catch(()=>{if(playing){playingMusic=false;music.muted=true;$('audio').setAttribute('aria-pressed','false');$('audio').title='播放音乐';$('audio').setAttribute('aria-label','播放音乐')}else tell('点一下音乐图标即可播放')})
- }
- else music.pause()
+ $('audio').title=on?'关闭音乐':'播放音乐'
+ $('audio').setAttribute('aria-label',$('audio').title)
 }
+function sound(on){
+ const request=++soundRequest
+ unlockMusic=false
+ audioState(on)
+ music.loop=true
+ if(!on){music.pause();return}
+ if(playing)music.currentTime=castStart+introTime
+ music.play().catch(e=>{
+  if(request!==soundRequest)return
+  audioState(false)
+  unlockMusic=e.name==='NotAllowedError'
+ })
+}
+// Browsers can block the first play until a trusted input. Never undo a manual pause.
+function resumeAudio(e){
+ if(unlockMusic&&!$('audio').contains(e.target)&&e.isTrusted)sound(true)
+}
+window.addEventListener('pointerdown',resumeAudio,true)
+window.addEventListener('click',resumeAudio,true)
+window.addEventListener('keydown',resumeAudio,true)
 function chime(ascending=true){
  if(!playingMusic||playing)return
  try{
@@ -1552,14 +1580,13 @@ function chime(ascending=true){
   })
  }catch{}
 }
-$('audio').onclick=()=>{soundChanged=true;if(playing)savedMusic=!playingMusic;sound(!playingMusic)}
-$('prologue').onclick=()=>{
- savedMusic=playingMusic;playing=true;clockStart=null;introTime=0;mode();sound(!soundChanged||savedMusic)
- yaw=spin=tilt=lift=spread=target=flyUntil=0;focus=0;held=chosen=hover=-1;$('flip').style.display='none';mini.forEach(e=>e.style.display='none')
- tell('');trail=[]
-}
+$('audio').onclick=()=>sound(!playingMusic)
 function finishMovie(){
- playing=false;transition=null;elfClock=castEnd-27;music.pause();music.currentTime=0;sound(savedMusic);fx=fy=null;mode()
+ if(!playing)return
+ playing=false;transition=null;elfClock=castEnd-27;fx=fy=null
+ mode()
+ if(document.hidden)resumeCamera=true
+ else startHand()
 }
 $('skip').onclick=finishMovie
 $('size').onclick=async()=>{
@@ -1693,7 +1720,7 @@ $('files').onchange=async e=>{
  if(list.length){replaceAlbum(list);modal.close();expand(true);tell('已放入 '+list.length+' 张照片，按住即可查看')}
  else{modal.close();tell('未能读取照片，请选择 JPG 或 PNG')}
 }
-let detector,session=0,activeGesture='',candidate='',since=0,lastPinch=0,seen=0,aim=null
+let resumeCamera=false,detector,session=0,activeGesture='',candidate='',since=0,lastPinch=0,seen=0,aim=null
 async function loadHands(){
  if(detector)return detector
  const embedded=$('visionBundle')
@@ -1733,18 +1760,21 @@ function classify(points,now){
  if(name==='fist'&&now-lastPinch>480)expand(false)
 }
 function stopHand(){
- session++;handMode=false;release('hand');activeGesture=candidate='';aim=null;hover=-1;flyUntil=0
+ resumeCamera=false;session++;handMode=false;release('hand');activeGesture=candidate='';aim=null;hover=-1;flyUntil=0
  video.srcObject?.getTracks().forEach(track=>track.stop());video.srcObject=null;mode();tell('')
 }
 $('stop').onclick=stopHand
-$('start').onclick=async()=>{
+async function startHand(){
  if(handMode)return
  const current=++session
  handMode=true;mode();tell('请允许使用摄像头，画面仅在本机识别',20000)
  try{
   let stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false})
   if(current!==session){stream.getTracks().forEach(track=>track.stop());return}
-  video.srcObject=stream;await video.play()
+  video.srcObject=stream
+  stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(current===session)stopHand()},{once:true})
+  await video.play()
+  if(current!==session)return
   tell('正在加载本地手势识别…',18000)
   let hand=await loadHands()
   if(current!==session)return
@@ -1764,14 +1794,22 @@ $('start').onclick=async()=>{
   track()
  }catch(e){
   if(current!==session)return
-  stopHand();tell(e.name==='NotAllowedError'?'没有摄像头权限，可用下方按钮体验':'暂时无法开启手势，请用最新版 Chrome 或底部按钮',4500)
+  stopHand();tell(e.name==='NotAllowedError'?'没有摄像头权限，可用下方按钮体验':'摄像头暂不可用，可用下方按钮体验',4500)
  }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&handMode)stopHand()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&handMode){
+  const wasLive=!!video.srcObject
+  stopHand()
+  resumeCamera=wasLive
+ }else if(!document.hidden&&resumeCamera){
+  resumeCamera=false
+  startHand()
+ }
+})
 window.addEventListener('pagehide',stopHand)
-
-$('quickHand').onclick=$('start').onclick
 mode()
+music.volume=.76
 sound(true)
 
 </script>

@@ -1,26 +1,41 @@
 const modal=document.querySelector('dialog'),video=document.querySelector('video')
-let messageTimer,playingMusic=false,savedMusic=false,soundChanged=false,audioCtx,heldBy=''
+let messageTimer,playingMusic=false,unlockMusic=false,soundRequest=0,audioCtx,heldBy=''
 function tell(message,duration=2700){
  clearTimeout(messageTimer);$('notice').textContent=message;$('notice').classList.toggle('on',!!message)
  messageTimer=setTimeout(()=>$('notice').classList.remove('on'),duration)
 }
 function mode(){
  body.classList.toggle('camera',handMode);body.classList.toggle('movie',playing)
- body.classList.toggle('busy',!!(handMode||target||guiding||playing))
+ body.classList.toggle('busy',!!(target||guiding||playing))
  body.classList.toggle('viewing',chosen>=0)
  for(let [id,v] of [['scatter',target],['lead',guiding],['pinchBtn',chosen>=0]])$(id).classList.toggle('active',!!v)
 }
-function sound(on){
+function audioState(on){
  playingMusic=on
  $('audio').setAttribute('aria-pressed',String(on))
- $('audio').title=on?'关闭音乐':'播放音乐';$('audio').setAttribute('aria-label',$('audio').title)
- music.loop=!playing;music.muted=!on;music.volume=playing?.82:.53
- if(on){
-  if(playing)music.currentTime=castStart+introTime
-  music.play().catch(()=>{if(playing){playingMusic=false;music.muted=true;$('audio').setAttribute('aria-pressed','false');$('audio').title='播放音乐';$('audio').setAttribute('aria-label','播放音乐')}else tell('点一下音乐图标即可播放')})
- }
- else music.pause()
+ $('audio').title=on?'关闭音乐':'播放音乐'
+ $('audio').setAttribute('aria-label',$('audio').title)
 }
+function sound(on){
+ const request=++soundRequest
+ unlockMusic=false
+ audioState(on)
+ music.loop=true
+ if(!on){music.pause();return}
+ if(playing)music.currentTime=castStart+introTime
+ music.play().catch(e=>{
+  if(request!==soundRequest)return
+  audioState(false)
+  unlockMusic=e.name==='NotAllowedError'
+ })
+}
+// Browsers can block the first play until a trusted input. Never undo a manual pause.
+function resumeAudio(e){
+ if(unlockMusic&&!$('audio').contains(e.target)&&e.isTrusted)sound(true)
+}
+window.addEventListener('pointerdown',resumeAudio,true)
+window.addEventListener('click',resumeAudio,true)
+window.addEventListener('keydown',resumeAudio,true)
 function chime(ascending=true){
  if(!playingMusic||playing)return
  try{
@@ -34,14 +49,13 @@ function chime(ascending=true){
   })
  }catch{}
 }
-$('audio').onclick=()=>{soundChanged=true;if(playing)savedMusic=!playingMusic;sound(!playingMusic)}
-$('prologue').onclick=()=>{
- savedMusic=playingMusic;playing=true;clockStart=null;introTime=0;mode();sound(!soundChanged||savedMusic)
- yaw=spin=tilt=lift=spread=target=flyUntil=0;focus=0;held=chosen=hover=-1;$('flip').style.display='none';mini.forEach(e=>e.style.display='none')
- tell('');trail=[]
-}
+$('audio').onclick=()=>sound(!playingMusic)
 function finishMovie(){
- playing=false;transition=null;elfClock=castEnd-27;music.pause();music.currentTime=0;sound(savedMusic);fx=fy=null;mode()
+ if(!playing)return
+ playing=false;transition=null;elfClock=castEnd-27;fx=fy=null
+ mode()
+ if(document.hidden)resumeCamera=true
+ else startHand()
 }
 $('skip').onclick=finishMovie
 $('size').onclick=async()=>{
@@ -175,7 +189,7 @@ $('files').onchange=async e=>{
  if(list.length){replaceAlbum(list);modal.close();expand(true);tell('已放入 '+list.length+' 张照片，按住即可查看')}
  else{modal.close();tell('未能读取照片，请选择 JPG 或 PNG')}
 }
-let detector,session=0,activeGesture='',candidate='',since=0,lastPinch=0,seen=0,aim=null
+let resumeCamera=false,detector,session=0,activeGesture='',candidate='',since=0,lastPinch=0,seen=0,aim=null
 async function loadHands(){
  if(detector)return detector
  const embedded=$('visionBundle')
@@ -215,18 +229,21 @@ function classify(points,now){
  if(name==='fist'&&now-lastPinch>480)expand(false)
 }
 function stopHand(){
- session++;handMode=false;release('hand');activeGesture=candidate='';aim=null;hover=-1;flyUntil=0
+ resumeCamera=false;session++;handMode=false;release('hand');activeGesture=candidate='';aim=null;hover=-1;flyUntil=0
  video.srcObject?.getTracks().forEach(track=>track.stop());video.srcObject=null;mode();tell('')
 }
 $('stop').onclick=stopHand
-$('start').onclick=async()=>{
+async function startHand(){
  if(handMode)return
  const current=++session
  handMode=true;mode();tell('请允许使用摄像头，画面仅在本机识别',20000)
  try{
   let stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'},audio:false})
   if(current!==session){stream.getTracks().forEach(track=>track.stop());return}
-  video.srcObject=stream;await video.play()
+  video.srcObject=stream
+  stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(current===session)stopHand()},{once:true})
+  await video.play()
+  if(current!==session)return
   tell('正在加载本地手势识别…',18000)
   let hand=await loadHands()
   if(current!==session)return
@@ -246,12 +263,20 @@ $('start').onclick=async()=>{
   track()
  }catch(e){
   if(current!==session)return
-  stopHand();tell(e.name==='NotAllowedError'?'没有摄像头权限，可用下方按钮体验':'暂时无法开启手势，请用最新版 Chrome 或底部按钮',4500)
+  stopHand();tell(e.name==='NotAllowedError'?'没有摄像头权限，可用下方按钮体验':'摄像头暂不可用，可用下方按钮体验',4500)
  }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&handMode)stopHand()})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&handMode){
+  const wasLive=!!video.srcObject
+  stopHand()
+  resumeCamera=wasLive
+ }else if(!document.hidden&&resumeCamera){
+  resumeCamera=false
+  startHand()
+ }
+})
 window.addEventListener('pagehide',stopHand)
-
-$('quickHand').onclick=$('start').onclick
 mode()
+music.volume=.76
 sound(true)

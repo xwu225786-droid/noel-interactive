@@ -23,9 +23,8 @@ h1{font:inherit;margin:0;background:linear-gradient(133deg,#ebb868 4%,#fff9d6 31
 h1 span{font-size:1.02em}
 i{position:absolute;width:.18em;height:.26em;background:#ffdf93;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 57%,50% 100%,40% 57%,0 50%,40% 40%)}
 i:nth-child(2){top:39%;left:5%}i:nth-child(3){right:8%;top:24%}i:nth-child(4){right:5%;top:21%;scale:.48}
-main p{font:clamp(14px,1.22vw,22px) "Songti SC","STSong",serif;letter-spacing:.14em;margin:0 0 2.05em;white-space:nowrap;text-shadow:0 1px 10px #020b1c,0 1px 4px #020b1c}
+main p{font:clamp(14px,1.22vw,22px) "Songti SC","STSong",serif;letter-spacing:.14em;margin:0;white-space:nowrap;text-shadow:0 1px 10px #020b1c,0 1px 4px #020b1c}
 .actions{justify-content:center;gap:clamp(20px,2.2vw,40px)}
-main button{pointer-events:auto}
 .gold{background:linear-gradient(115deg,#fff0bf,#f9d18a 80%);height:clamp(46px,5.9vh,62px);padding:0 clamp(20px,2vw,38px);color:#42280d;font-weight:550;box-shadow:0 0 36px #ffbf5136,inset 0 0 0 1px #fff2c8}
 .gold:hover,.gold:focus-visible{box-shadow:0 0 36px #ffbf516b;color:#4e2a08}
 .actions svg{width:23px;height:23px}
@@ -40,7 +39,6 @@ main button{pointer-events:auto}
 #notice{bottom:calc(5vh + 70px);left:50%;transform:translate(-50%,10px);padding:9px 19px;text-align:center;border-radius:40px;display:block;opacity:0;transition:.35s;pointer-events:none;font-size:14px;width:max-content;max-width:87%}
 #notice.on{opacity:1;transform:translate(-50%,0)}
 .busy main,.movie .dock,.movie nav button:not(#audio),.viewing .dock,.viewing header,.viewing #back{visibility:hidden;opacity:0}
-.busy main button{pointer-events:none}
 .busy:not(.movie,.camera) #back,.camera #stop,.movie #skip{display:flex}
 dialog{border-radius:25px;width:min(520px,90vw);color:inherit;background:#091934f5;padding:26px;text-align:center}
 dialog::backdrop{background:#01061291;backdrop-filter:blur(7px)}
@@ -55,15 +53,13 @@ header{top:max(19px,env(safe-area-inset-top))}
 .brand{font-size:26px;gap:4px}.brand svg{width:32px;height:32px}nav{gap:9px}nav button,#album,#back,#stop{height:36px;min-width:36px;font-size:12px}#album{padding:0 12px}nav svg{width:17px;height:17px}
 main{top:auto;bottom:calc(11.2dvh + 4px);left:50%;width:98%;transform:translateX(-50%);background:radial-gradient(ellipse,#010b20aa,transparent 72%)}
 .title{font-size:min(12vw,6.5dvh);transform:rotate(-4deg);margin-bottom:.4em}
-h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0 0 1.1em}
+h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0}
 .actions button{font-size:14px}.gold{height:42px}
 .dock{bottom:max(2dvh,env(safe-area-inset-bottom));height:clamp(52px,7.8dvh,72px);width:min(94%,490px);border-radius:30px}
 .dock button{font-size:11px;width:25%;padding:0;flex-direction:column;gap:4px}
 .dock svg{width:21px;height:21px}#notice{bottom:11dvh}#back,#stop{top:75px}
 }
 @media(max-width:740px) and (orientation:landscape){main p{font-size:12px;margin-bottom:1em}.title{font-size:12vh}.dock{height:40px;bottom:1vh}.dock button{font-size:11px;height:36px}.actions button{font-size:12px;height:36px}.brand{font-size:24px}header{top:2vh}nav button{height:35px;min-width:35px}}
-#quickHand{display:none;padding:0 17px}
-.busy:not(.camera,.viewing) nav #quickHand{display:flex;visibility:visible;opacity:1}
 .movie #skip{display:flex}
 .viewing #stop,.viewing main{visibility:hidden;opacity:0}
 #flip,.mini{position:fixed;left:0;top:0;transform-style:preserve-3d;pointer-events:none;will-change:transform;display:none}
@@ -77,7 +73,5 @@ h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0 0 1.
 .mini .backface{box-shadow:inset 0 0 0 2px #fce1a7,0 0 14px #ffce7066}
 .mini{filter:none}
 #world{cursor:grab}
-@media(max-width:650px){#quickHand{padding:0}#quickHand span{display:none}.busy #album span{display:none}.busy #album{padding:0}}
 .movie nav #album,.movie nav #size{display:none}
-.movie.camera #stop{display:flex}
 .viewing #stop,.viewing #back{pointer-events:none}

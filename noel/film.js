@@ -77,9 +77,9 @@ function christmasFilm(makeCanvas) {
    let g=add(sh,lerp([156+6*float+15*run,-10+12*sin(3.6*T)-57*run],[165,-16],E(14.84,15.8)))
    g=lerp(g,add(sh,[149,-145]),charge)
    g=lerp(g,add(sh,[152+12*E(18.37,18.91),121]),swing)
-   g=lerp(g,add(sh,[154,-25+13*float]),rest)
+   g=lerp(g,add(sh,[208+5*sin(T*2.1),9+9*float]),rest)
    let wa=mix(-1.048-.07*float+.154*run,-1.87,charge)
-   wa=mix(mix(wa,1.18,down**2.35),-.36+.078*float,rest)
+   wa=mix(mix(wa,1.18,down**2.35),-1.435+.055*float,rest)
    let tip=add(g,v(wa,174)),legs=[]
    for(let i=0;i<2;i++){
      let r=i?1:-1,phase=j*PI+i*PI,reach=(1-cos(phase))*.5
@@ -198,7 +198,7 @@ function christmasFilm(makeCanvas) {
   let sh=a.B(near?-35:41,-115),anchor=add(a.g,v(a.wa,near?-18:18))
   let uncurl=near?smooth(18.58,18.83):0
   let leave=near?smooth(18.8,19.68):0
-  let free=add(sh,[-159-24*a.wind,96+19*sin(4*t)])
+  let free=add(sh,[-162-16*a.wind,82+13*sin(3.4*t)])
   let hand=lerp(anchor,free,leave)
   hand=plus(hand,-6*sin(leave*PI),44*sin(leave*PI))
   let d=sub(hand,sh),dist=len(d)
@@ -207,9 +207,17 @@ function christmasFilm(makeCanvas) {
   const bend=min((.36+.34*a.rest)*dist,sqrt(max(38,109*109-.25*dist*dist))*(near?.76:.52+.54*a.rest))
   let elbow=add(lerp(sh,hand,near?.49:.48),perp(d,bend*(near?1:1-.86*a.swing)))
   if(near){
-   let resting=add(sh,[-80,62-26*a.run])
+   let resting=add(sh,[-79,54+6*sin(3.4*t)])
    elbow=lerp(elbow,plus(resting,0,52*(1-leave)),leave)
    elbow=plus(elbow,-12*sin(leave*PI),29*sin(leave*PI))
+  }
+  // The forearm approaches the grip from below in the hovering pose.
+  // Limit the projected wrist bend as the wand rises after the strike.
+  if(!near){
+   const forearm=sub(hand,elbow)
+   const bearing=ang(forearm),neutral=a.wa+.99
+   const reach=mix(bearing,neutral,smooth(18.78,19.56))
+   elbow=sub(hand,v(reach,mix(len(forearm),104,smooth(18.78,19.56))))
   }
   let angle=ang(sub(hand,elbow)),wrist=add(hand,v(angle,-11))
   return {sh,hand,wrist,elbow,angle,uncurl,leave}
@@ -236,16 +244,28 @@ function christmasFilm(makeCanvas) {
   const flesh=()=>lg(6,-13,-5,16,...skin)
   save(hand,a.wa)
   if(!near){
-   // Far palm sits beyond the shaft. Its curled fingers are visible on this side.
-   svg('M-12 -7 Q-15 -12 -7 -13 L7 -12 Q17 -12 15 -3 L13 6 Q6 13 -5 11 Q-13 10 -12 -7Z',flesh(),edge,1.15)
+   // Work with the shaft upright in hand space. The palm enters from the
+   // lower left, the finger pads curl in from the right, the thumb sits on top.
+   save(U,PI/2)
+   svg('M-18 2 Q-10 -10 -2 -12 L6 -11 Q14 -8 11 7 Q10 15 -2 16 Q-10 16 -15 14',lg(-9,-12,0,16,'#ffe8ad','#ffc485','#df885c'),edge,1.1)
+   const folds=[
+    'M-4 6 Q1 7 8 7 C14 8 11 15 5 15 Q1 15 -3 12Z',
+    'M-3 0 Q3 0 10 1 C16 2 13 10 9 10 L-2 8 Q-5 6 -3 0Z',
+    'M-3 -6 Q4 -6 11 -5 C17 -4 15 4 10 4 L-3 2Z',
+    'M-2 -11 Q5 -12 10 -11 C16 -10 16 -3 11 -2 L-3 -3Z'
+   ]
    for(let i=0;i<4;i++){
-    save([-9.5+i*6.15,abs(i-1.65)*.98],-.14+i*.025,1,1-.066*abs(i-2))
-    svg('M-3.6 5.2 Q-4.5 -.5 -3.5 -6.5 C-3.1 -11.6 3.8 -11.1 3.65 -6.7 L3.2 3.8 Q2.4 10 -1.5 9 Q-3.4 8.9 -3.6 5.2Z',lg(0,-10,0,9,'#fff1ba','#ffd393','#ffa976','#db805b'),edge,.87)
-    svg('M-2.1 -5 Q-.7 -7.9 1.1 -6.7',null,'#fff4c8',1.1)
-    restore()
+    let top=6-5.95*i
+    svg(folds[i],lg(-2,top+5,13,top,'#b96249','#e69364','#ffbf88','#ffe2a3'),edge,.86)
    }
-   svg('M14 -6 Q18 3 11 9 Q6 13 -2 9 C-8 6 -6 1 -1 1 L6 2 Q9 -3 10 -5',lg(2,-3,7,12,'#ffe2a2','#ffbf80','#dd8157'),edge,1.1)
-   svg('M-3 4 Q-2 2.3 1 3.4',null,'#ffedbf',1.2)
+   // Thenar pad flows into the cuff. Only the tip of the bent thumb
+   // overlaps the stacked fingers, leaving the shaft behind the palm.
+   svg('M-18 2 C-11 -5 -10 -11 -2 -13 Q4 -15 11 -13 Q15 -12 14 -8 L14 -3 C14 1 9 1 8 -3 L7 -7 Q4 -5 2 -5 C1 1 -5 7 -11 9',lg(-6,-13,1,8,'#fff0bb','#ffcd91','#f5a46f','#eb9366'),edge,1.05)
+   svg('M-10 9 Q-5 8 -2 4',null,'#c27251',.9)
+   svg('M-4 -10 Q1 -13 9 -11.5',null,'#fff1bf',1.4)
+   svg('M10 -5 Q12 -6 13 -5 L13 -2 Q12 -.6 10 -2Z','#ffe2b5')
+   svg('M7 -7 Q9 -10 12 -10',null,'#cc7f59',.76)
+   restore()
   }else{
    // On the near hand we see the back of the palm and the knuckle line.
    let close=1-uncurl
@@ -383,6 +403,7 @@ function christmasFilm(makeCanvas) {
   save([ox,oy],0,k0);magic(a);restore();c.restore()
  }
  frame.impact=()=>camera(18.25).tip
+ frame.wandTip=time=>pose(time+27).tip
  frame.elf=(ctx,time,x,y,k,reach=0)=>{
    c=ctx;t=time+27
    let a=pose(t)

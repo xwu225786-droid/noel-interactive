@@ -40,6 +40,6 @@ module.exports=async(p,snap)=>{
   console.log('synthetic gestures passed')
  })
 
- await p.click('#prologue');await p.waitForTimeout(450);await p.click('#skip');await show()
+ await show()
  await p.setViewportSize({width:1024,height:768});await snap('tablet')
 }
