@@ -2,7 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;height:100dvh;overflow:hidden;background:#05132c url("assets/village.png") center/cover no-repeat;color:#fff0d4;font:15px "PingFang SC",sans-serif;user-select:none;-webkit-user-select:none}
 body::before{content:"";position:fixed;inset:0;background:linear-gradient(0deg,#01091e9c,transparent 23%),radial-gradient(ellipse at 23% 52%,#030d23a3,transparent 39%),linear-gradient(90deg,#07112e33,transparent 60%)}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 header,nav,button,.brand,.actions,.dock{display:flex;align-items:center}
 header{position:absolute;top:clamp(20px,4.3vh,54px);left:4.3%;right:4.3%;justify-content:space-between;pointer-events:none}
 nav{gap:13px;pointer-events:auto}
@@ -13,10 +13,14 @@ button:focus-visible{outline:2px solid #ffdc8d;outline-offset:4px}
 svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linejoin:round;stroke-linecap:round}
 .brand{font:36px Georgia,serif;letter-spacing:1px;gap:10px;color:#ffe1a4;text-shadow:0 1px 16px #edb35555}
 .brand svg{width:46px;height:46px}
-nav button,#back,#stop,#skip,.dock,dialog,#notice{background:linear-gradient(120deg,#182742aa,#030c21a1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffdfab47;box-shadow:0 6px 28px #01051726}
-nav button,#back,#stop,#skip{height:42px;min-width:42px;font-size:14px}
-#album,#back,#stop,#skip{padding:0 19px}
+nav button,#back,#skip,.dock,dialog,#notice{background:linear-gradient(120deg,#182742aa,#030c21a1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffdfab47;box-shadow:0 6px 28px #01051726}
+nav button,#back,#skip{height:42px;min-width:42px;font-size:14px}
+#album,#back,#skip{padding:0 19px}
 nav button:hover,button.active,button[aria-pressed=true]{background:#f0c17438;box-shadow:0 0 22px #ebb15c21;color:#ffdf9b}
+#audio[aria-pressed=true]{color:#ffe4a0;border-color:#ffdc8f99;box-shadow:0 0 20px #ffbd5136,inset 0 0 13px #ffca5c2e}
+#audio[aria-pressed=true] svg{filter:drop-shadow(0 0 4px #ffb039bd)}
+#audio[aria-pressed=true] .muteSlash{display:none}
+#audio[aria-pressed=false]{color:#d4ddec}
 main{position:absolute;left:24%;top:48%;transform:translate(-50%,-50%);width:43%;text-align:center;pointer-events:none;transition:opacity .55s,visibility .55s}
 .title{font:clamp(70px,min(7.95vw,14vh),190px)/.91 Holiday,"Snell Roundhand",cursive;position:relative;transform:rotate(-7deg);margin:0 auto .43em;width:max-content;color:#ffdda0;filter:drop-shadow(0 0 12px #f1ac4247)}
 h1{font:inherit;margin:0;background:linear-gradient(133deg,#ebb868 4%,#fff9d6 31%,#ffcf7d 58%,#fff6cc 80%,#efbb65);background-clip:text;-webkit-background-clip:text;color:transparent;padding:.29em .24em .17em;margin:-.29em -.24em -.17em}
@@ -33,36 +37,45 @@ main p{font:clamp(14px,1.22vw,22px) "Songti SC","STSong",serif;letter-spacing:.1
 .dock button+button:before{content:"";position:absolute;left:0;width:1px;height:16px;background:#ffe8bc40}
 .dock svg{color:#ffda94;width:24px;height:24px;stroke-width:1.38}
 .dock button:hover{color:#ffda94}
-#back,#stop,#skip,#notice{position:absolute;display:none}
-#back,#stop{left:4.5%;top:calc(4.3vh + 65px)}
+#back,#skip,#notice{position:absolute;display:none}
+#back{left:4.5%;top:calc(4.3vh + 65px)}
 #skip{right:4%;bottom:5%}
 #notice{bottom:calc(5vh + 70px);left:50%;transform:translate(-50%,10px);padding:9px 19px;text-align:center;border-radius:40px;display:block;opacity:0;transition:.35s;pointer-events:none;font-size:14px;width:max-content;max-width:87%}
 #notice.on{opacity:1;transform:translate(-50%,0)}
 .busy main,.movie .dock,.movie nav button:not(#audio),.viewing .dock,.viewing header,.viewing #back{visibility:hidden;opacity:0}
-.busy:not(.movie,.camera) #back,.camera #stop,.movie #skip{display:flex}
-dialog{border-radius:25px;width:min(520px,90vw);color:inherit;background:#091934f5;padding:26px;text-align:center}
+.busy:not(.movie,.camera) #back,.movie #skip{display:flex}
+dialog{border-radius:25px;width:min(666px,94vw);color:inherit;background:#091934f5;padding:clamp(16px,4vw,28px);text-align:center}
 dialog::backdrop{background:#01061291;backdrop-filter:blur(7px)}
-#closeBtn{position:absolute;top:19px;right:19px}
+#closeBtn{position:absolute;top:12px;right:12px;width:36px;height:36px}
 h2{font:26px "Songti SC",serif;margin:4px 0}
-dialog p{font-size:14px;color:#cfdae8}
-#strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0;max-height:45vh;overflow:auto}
-#strip img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid #f9d69991;border-radius:10px}
+dialog p{font-size:clamp(12px,3.3vw,14px);line-height:1.7;color:#cfdae8}
+#strip{margin:18px -6px 20px;padding:0 6px 8px;max-height:max(34dvh,100dvh - 270px);overflow:auto;overscroll-behavior:contain}
+#strip h3{text-align:left;color:#ffdfa6;font-size:14px;letter-spacing:.08em;font-weight:500;margin:0 0 10px}
+#strip h3:not(:first-child){margin-top:20px}
+#strip div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+#strip button{position:relative;border-radius:9px;touch-action:pan-y;border:1px solid #ffda9173;overflow:hidden}
+#strip button:hover,#strip button:focus-visible{border-color:#ffdf9b}
+#strip button:after{content:'替换';position:absolute;inset:auto 0 0;background:#03132bc9;padding:5px;font-size:12px;opacity:0;transition:opacity .2s}
+#strip button:hover:after,#strip button:focus-visible:after{opacity:1}
+#strip img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+dialog[aria-busy=true] :is(#strip,.actions){opacity:.58;pointer-events:none}
+@media(max-width:560px){#strip div{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
 @media(max-aspect-ratio:1/1){
 body{background-position:74% center}
 header{top:max(19px,env(safe-area-inset-top))}
-.brand{font-size:26px;gap:4px}.brand svg{width:32px;height:32px}nav{gap:9px}nav button,#album,#back,#stop{height:36px;min-width:36px;font-size:12px}#album{padding:0 12px}nav svg{width:17px;height:17px}
+.brand{font-size:26px;gap:4px}.brand svg{width:32px;height:32px}nav{gap:9px}nav button,#album,#back{height:36px;min-width:36px;font-size:12px}#album{padding:0 12px}nav svg{width:17px;height:17px}
 main{top:auto;bottom:calc(11.2dvh + 4px);left:50%;width:98%;transform:translateX(-50%);background:radial-gradient(ellipse,#010b20aa,transparent 72%)}
 .title{font-size:min(12vw,6.5dvh);transform:rotate(-4deg);margin-bottom:.4em}
 h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0}
 .actions button{font-size:14px}.gold{height:42px}
 .dock{bottom:max(2dvh,env(safe-area-inset-bottom));height:clamp(52px,7.8dvh,72px);width:min(94%,490px);border-radius:30px}
 .dock button{font-size:11px;width:25%;padding:0;flex-direction:column;gap:4px}
-.dock svg{width:21px;height:21px}#notice{bottom:11dvh}#back,#stop{top:75px}
+.dock svg{width:21px;height:21px}#notice{bottom:11dvh}#back{top:75px}
 }
 @media(max-width:740px) and (orientation:landscape){main p{font-size:12px;margin-bottom:1em}.title{font-size:12vh}.dock{height:40px;bottom:1vh}.dock button{font-size:11px;height:36px}.actions button{font-size:12px;height:36px}.brand{font-size:24px}header{top:2vh}nav button{height:35px;min-width:35px}}
 .movie #skip{display:flex}
-.viewing #stop,.viewing main{visibility:hidden;opacity:0}
-#flip,.mini{position:fixed;left:0;top:0;transform-style:preserve-3d;pointer-events:none;will-change:transform;display:none}
+.viewing main{visibility:hidden;opacity:0}
+#flip{position:fixed;left:0;top:0;transform-style:preserve-3d;pointer-events:none;will-change:transform;display:none}
 #flip{z-index:3}
 .frontface,.backface{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2%;box-shadow:0 5px 24px #03031675,0 0 18px #ffc8683d,0 0 0 1px #f5cb7b}
 .frontface{background:linear-gradient(137deg,#fff8e0,#efdcb0);transform:translateZ(.6px)}
@@ -70,8 +83,65 @@ h1 br{display:none}h1 span{margin-left:.25em}main p{font-size:13px;margin:0}
 .frontface:after{content:"";position:absolute;inset:0;opacity:var(--shine,0);background:linear-gradient(110deg,transparent 13%,#fff9df85 47%,transparent 83%)}
 .backface{display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotateY(180deg) translateZ(.6px);background:radial-gradient(ellipse at 40% 35%,#385175,#132848 54%,#06152d);color:#ffe19d;font-family:Georgia,serif;box-shadow:0 0 0 2px #efd6a5,inset 0 0 0 3px #c8aa67,inset 0 0 0 6px #10294a,inset 0 0 0 7px #ecc674}
 .backface b{font-size:2em;font-weight:normal;line-height:1.1;text-shadow:0 0 24px #f8c261}
-.mini .backface{box-shadow:inset 0 0 0 2px #fce1a7,0 0 14px #ffce7066}
-.mini{filter:none}
 #world{cursor:grab}
 .movie nav #album,.movie nav #size{display:none}
-.viewing #stop,.viewing #back{pointer-events:none}
+.viewing #back{pointer-events:none}
+
+/* Local landmark view. Only the stop button intercepts the scene. */
+#handScope{display:none;position:fixed;left:4.3%;top:calc(clamp(20px,4.3vh,54px) + 58px);z-index:4;width:clamp(142px,min(14vw,22vh),202px);border:1px solid #e2ce994f;border-radius:17px;overflow:hidden;pointer-events:none;background:linear-gradient(145deg,#10233fef,#020d23da);box-shadow:0 6px 25px #01082155}
+.camera #handScope{display:block}
+.scopeHead{display:flex;justify-content:space-between;align-items:center;padding:4px 5px 0 12px;font-size:12px;letter-spacing:.07em}
+#handState{display:flex;align-items:center;gap:7px}
+#handState:before{content:"";width:6px;height:6px;border-radius:50%;background:#859abd}
+#handScope[data-live] #handState:before{background:#ffda89;box-shadow:0 0 9px #ffcc65}
+#handScope #stop{position:static;display:flex;pointer-events:auto;min-width:28px;height:28px;padding:0;background:transparent;box-shadow:none;border:0;backdrop-filter:none;color:#ffefcf;opacity:1;visibility:visible}
+#handScope #stop:hover{background:#ffffff1c}
+#stop svg{width:15px;height:15px}
+#skeleton{width:100%;display:block;height:auto}
+#holdProgress{height:3px;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#e99432,#fff4b3);box-shadow:0 0 10px #f3b457}
+@media(min-aspect-ratio:1001/1000){.camera main{top:54%}}
+@media(max-aspect-ratio:1/1),(max-height:600px){
+ #handScope{top:calc(max(19px,env(safe-area-inset-top)) + 44px);width:clamp(112px,28vw,150px);border-radius:13px}
+ .scopeHead{padding:2px 2px 0 8px;font-size:11px;letter-spacing:0}
+ #handState{gap:4px}
+ #skeleton{height:clamp(44px,5.8dvh,75px);object-fit:contain}
+}
+
+#tune{pointer-events:auto;width:100%;height:29px;border-top:1px solid #fff2;border-radius:0;font-size:12px;color:#ffdfa1}
+#tune:hover{background:#ffffff0c;transform:none}
+#coach[hidden],#coach [hidden]{display:none}
+body.studying>:not(#coach):not(#notice){display:none!important}
+body.studying #notice{z-index:10;bottom:20px}
+#coach{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:clamp(14px,3vw,44px);z-index:8;background:radial-gradient(ellipse at 65% 30%,#193655,#09182e 58%,#050e20);font-size:14px}
+.study{width:min(960px,100%);min-width:0}
+.studyHead,.studyFoot,.choices,#lessonProgress,.syllabus li{display:flex;align-items:center;gap:16px}
+.studyHead{margin-bottom:18px;color:#ffdfa2;letter-spacing:.12em}
+.studyHead b{font:28px Georgia,serif;letter-spacing:.05em}
+#quitLesson{margin-left:auto;width:36px;height:36px;border:1px solid #fff3}
+.lesson{border-radius:24px;overflow:hidden;display:grid;grid-template-columns:28% 1fr;background:#07152ac9;border:1px solid #ffe0a738;box-shadow:0 24px 80px #0003}
+.syllabus{background:#1227429c;padding:24px 18px;border-right:1px solid #fff1}
+#savedCount{font-size:13px;letter-spacing:.05em;color:#a9c6e4;padding-left:12px}
+.syllabus ol{padding:0;margin:14px 0 0;list-style:none}
+.syllabus li{justify-content:space-between;padding:0 12px;height:clamp(30px,4.8vh,46px);color:#a6b9d2;font-size:14px;border-radius:9px}
+.syllabus li span{font:12px system-ui;font-variant-numeric:tabular-nums}
+.syllabus .done{color:#b5e0d9}
+.syllabus .current{color:#ffdf9f;background:#e5b66819}
+.exercise{display:flex;align-items:center;justify-content:center;flex-direction:column;padding:26px clamp(16px,4vw,58px);text-align:center;min-width:0}
+#round{color:#ffdb94;letter-spacing:.1em;font-size:13px}
+.exercise h2{font:600 clamp(26px,3.6vw,38px) "Songti SC",serif;color:#fff0ce;margin:16px 0 0}
+.exercise p{min-height:3em;font-size:15px;line-height:1.6;color:#d1dff1;margin:10px 0;max-width:410px}
+#mirror{width:100%;position:relative;background:radial-gradient(ellipse,#3568954d,transparent 72%);display:grid;place-items:center}
+#mirror #skeleton{height:clamp(128px,27dvh,245px);object-fit:contain;min-width:0}
+#handPlaceholder{position:absolute;color:#ffda9290;font:68px Georgia,serif}
+#lessonProgress{gap:10px;margin:12px 0 0}
+#lessonProgress span{width:28px;height:5px;background:#ffffff24;border-radius:6px}
+#lessonProgress .done{background:#f7ce83}
+#lessonProgress .current{background:#fff7d9;box-shadow:0 0 9px #ffde92ab}
+#sampleTrack{width:min(100%,405px);height:4px;overflow:hidden;background:#ffffff1a;border-radius:20px;margin:17px 0}
+#sampleFill{background:linear-gradient(90deg,#e8ad5c,#ffefb9);height:100%;transform-origin:left;transition:transform .09s linear}
+#feedback{min-height:2em;font-size:15px;line-height:1.5;color:#ffda92}
+.choices{justify-content:center;flex-wrap:wrap;min-height:50px;margin-top:6px}
+.choices button:not(.gold),.studyFoot button{font-size:13px;color:#d2def4;height:32px}
+.studyFoot{padding:12px 5px;color:#a6b8d2}
+.studyFoot small{margin-right:auto;line-height:1.6}
+@media(max-width:720px){.lesson{display:block}.syllabus{padding:10px}.syllabus ol{display:none}.exercise{padding:20px 14px}.studyHead b{font-size:22px}.studyFoot{flex-wrap:wrap;gap:10px}.studyFoot small{width:100%}.choices{gap:8px}.exercise p{font-size:14px}}

@@ -69,22 +69,25 @@ function christmasFilm(makeCanvas) {
  function pose(T){
    const E=(a,b)=>smooth(a,b,T)
    let j=stepTime(T),run=E(4,5.68)-E(13.99,14.93),walk=E(3.22,3.98)-E(14.36,15.09)
-   let charge=E(15.36,17.78),down=sat((T-17.895)/.355),rest=E(18.37,19.53),swing=down**1.82*(1-rest)
+   // Settle into the grip, lift, then hold the high pose for a beat.
+   const dip=E(15.75,16.03)-E(16.03,16.56)
+   const drawBack=E(17.24,17.71)-E(17.895,18.19)
+   let charge=E(16.00,17.56),down=sat((T-17.895)/.355),rest=E(18.37,19.53),swing=down**1.82*(1-rest)
    let two=E(14.89,15.8)-E(18.57,19.69),float=sin(T*3.77),after=E(18.26,18.65)-E(18.65,19.49)
    // Flight is led by the raised sternum and wand. The neck stays above the shoulder girdle.
-   let lean=mix(-.026,-.22,charge)+.018*float+.046*run+.534*swing+.204*rest-.062*after
+   let lean=mix(-.026,-.22,charge)+.044*dip-.034*drawBack+.018*float+.046*run+.534*swing+.204*rest-.062*after
    let B=(x,y)=>rot([x,y],lean),head=B(-2,-219),sh=B(5,-122),headRot=-.16+.091*sin(T*2.19)+.614*(E(2.39,3.66)-E(4.45,5.91))-.062*run-.422*charge+.911*swing+.726*rest
    let g=add(sh,lerp([156+6*float+15*run,-10+12*sin(3.6*T)-57*run],[165,-16],E(14.84,15.8)))
-   g=lerp(g,add(sh,[149,-145]),charge)
+   g=plus(lerp(g,add(sh,[149,-145]),charge),-14*dip-9*drawBack,28*dip-8*drawBack)
    g=lerp(g,add(sh,[152+12*E(18.37,18.91),121]),swing)
    g=lerp(g,add(sh,[208+5*sin(T*2.1),9+9*float]),rest)
-   let wa=mix(-1.048-.07*float+.154*run,-1.87,charge)
+   let wa=mix(-1.048-.07*float+.154*run,-1.87,charge)+.23*dip-.115*drawBack
    wa=mix(mix(wa,1.18,down**2.35),-1.435+.055*float,rest)
    let tip=add(g,v(wa,174)),legs=[]
    for(let i=0;i<2;i++){
      let r=i?1:-1,phase=j*PI+i*PI,reach=(1-cos(phase))*.5
      let start=B(r*19,5)
-     let hover=[-56+39*r-87*swing+18*cos(3.43*T-i),261-21*r-98*swing+12*sin(3*T+i)]
+     let hover=[-56+39*r-87*swing+18*cos(3.43*T-i),261-21*r-98*swing-16*drawBack+12*sin(3*T+i)]
      let tap=[31-231*reach**1.7+101*sin(phase),286-99*reach**1.7]
      let goal=lerp(hover,tap,walk)
      let footAngle=ang(add(goal,[5,48]))-.05+.28*reach*walk+.08*sin(4*T)
@@ -324,13 +327,13 @@ function christmasFilm(makeCanvas) {
 
  // Local coordinates for the two-handed cast. The camera follows the raised hands.
  function camera(T,a=pose(T)){
-   let load=smooth(15.36,17.8,T)-smooth(17.84,18.51,T)
+   let load=smooth(16,17.66,T)-smooth(17.84,18.51,T)
    let k=1.504+.126*load
-   let p=plus(lerp([479,993],[505,1073],load),-49*a.swing-28*a.after-32*(smooth(17.9,18.188,T)-smooth(18.2,18.33,T)),19*sin(T*3.8)+101*a.swing-83*a.after)
+   let p=plus(lerp([479,993],[505,1073],load),-49*a.swing-28*a.after-32*(smooth(17.9,18.188,T)-smooth(18.2,18.33,T)),19*sin(T*3.8)+44*(smooth(15.75,16.06,T)-smooth(16.06,16.81,T))+101*a.swing-83*a.after)
    return {p,k,tip:add(p,mul(a.tip,k))}
  }
  function orbit(a,front){
-   let absorb=smooth(15.22,17.87)-smooth(18.24,18.6)
+   let absorb=smooth(16.03,17.84)-smooth(18.24,18.6)
    for(let i=0;i<253;i++){
     let f=rand(i+99)*TAU+t*1.58,r=257+24*sin(i*28)
     if((sin(f)>0)!==front)continue
@@ -342,12 +345,43 @@ function christmasFilm(makeCanvas) {
  }
  function magic(a){
    let {tip,p,k}=cam
-   let q=smooth(15.43,17.79)-smooth(17.97,18.23)
+   let q=smooth(15.88,17.74)-smooth(17.92,18.20)
    if(q>0){
-    soft(tip,376,q*.58,'b')
+    // Short, tapering threads spiral into the tip. At the top the
+    // last sparks collapse to a single bright point before the sweep.
+    const lock=smooth(17.38,17.85)
+    soft(tip,325+148*q,q*.64,'b')
+    for(let j=0;j<5;j++){
+     const phase=rand(j+33)*TAU+t*2.2+q*3.4
+     let prev
+     for(let i=0;i<42;i++){
+      const u=i/41,theta=phase+u*1.57
+      const radius=(63+u*u*(248+116*rand(j*9)))*(1-.75*lock)
+      const b=add(tip,rot([cos(theta)*radius,sin(theta)*radius*.72],-.63))
+      const power=q*(1-lock)*sin(PI*u)
+      if(prev&&power>.018){
+       c.globalAlpha=power*.52
+       line([prev,b],'#ffdf94',2.4*(1-u)+.45)
+       c.globalAlpha=1
+      }
+      if((i+j)%4===1)dust(b,2.8*rand(i+11*j)+.4,power,i%7===0)
+      prev=b
+     }
+    }
+    const pulse=lock*(1-smooth(17.86,18.05))
+    if(pulse>0){
+     save(tip,-.22,pulse)
+     c.globalAlpha=.85*pulse
+     for(let i=0;i<4;i++){
+      const len=i%2?121:214
+      svg('M-4 0 Q0 -17 0 -'+len+' Q1 -17 4 0',lg(0,0,0,-len,'#ffffee','#ffe6ad88','#ffe6ad00'))
+      c.rotate(PI/2)
+     }
+     restore()
+    }
     for(let i=0;i<508;i++){
       let u=(rand(i*89)+.41*t+q*.53)%1,theta=u*6+rand(7*i+11)*TAU
-      let b=add(tip,v(theta,43+(1-u)**2*(172+rand(5*i)*486)))
+      let b=add(tip,v(theta,43+(1-u)**2*(172+rand(5*i)*486)*(1-.87*lock)))
       dust(b,1.15+2.12*rand(i*197),sin(u*PI)*q,i%39===1)
     }
    }

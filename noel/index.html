@@ -20,7 +20,7 @@
 <header><div class="brand"><svg viewBox="0 0 50 50" aria-hidden="true"><path d="M25 1Q26 22 42 25Q26 26 25 49Q24 27 8 25Q24 23 25 1Z" fill="currentColor" stroke="none"/><path d="M14 11 36 39M36 11 14 39M3 25h44" stroke-width=".85"/><ellipse cx="25" cy="25" rx="17" ry="17" stroke-dasharray="1 4"/><path d="M40 3v10M35 8h10"/></svg>Noël</div>
 <nav>
 <button id="album" aria-label="我的相册"><svg><use href="#photo"/></svg><span>我的相册</span></button>
-<button id="audio" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg><use href="#music"/></svg></button>
+<button id="audio" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#music"/><g class="muteSlash"><path d="M3 3 21 21" stroke="#0a172b" stroke-width="5"/><path d="M3 3 21 21" stroke-width="2.1"/></g></svg></button>
 <button id="size" aria-label="切换全屏" title="切换全屏"><svg><use href="#full"/></svg></button>
 </nav></header>
 <main>
@@ -32,15 +32,39 @@
 </main>
 <div class="dock" aria-label="手势和快捷操作">
 <button id="scatter" title="点击或张开手掌"><svg><use href="#hand"/></svg>张掌绽放</button>
-<button id="lead" title="点击后移动鼠标或手指"><svg><use href="#index"/></svg>食指引导</button>
-<button id="pinchBtn" title="按住查看照片"><svg><use href="#pinch"/></svg>捏合看照片</button>
-<button id="gather" title="点击或握拳"><svg><use href="#fist"/></svg>握拳聚合</button>
+<button id="lead" title="点击后移动鼠标或手指"><svg><use href="#index"/></svg>双指引导</button>
+<button id="pinchBtn" title="星尖对准照片捏合查看，捏住空白处左右拖动，挥手恢复自转"><svg><use href="#pinch"/></svg>捏合看照片</button>
+<button id="gather" title="点击或握拳保持 0.2 秒"><svg><use href="#fist"/></svg>握拳聚合</button>
 </div>
-<button id="back">‹　返回</button><button id="stop">结束手势</button><button id="skip">直接互动　›</button>
+<button id="back">‹　返回</button><aside id="handScope" aria-label="手势监测">
+<div class="scopeHead"><span id="handState">等待手势</span><button id="stop" aria-label="结束手势" title="结束手势"><svg><use href="#close"/></svg></button></div>
+<canvas id="skeleton" width="420" height="250" aria-label="手部关节实时追踪"></canvas>
+<div id="holdProgress"></div>
+<button id="tune">手势校准</button>
+</aside><button id="skip">直接互动　›</button>
+<section id="coach" role="dialog" aria-modal="true" aria-labelledby="cue" hidden>
+ <div class="study">
+  <div class="studyHead"><b>✧　Noël</b><span>个人手势采集</span><button id="quitLesson" aria-label="退出校准"><svg><use href="#close"/></svg></button></div>
+  <div class="lesson">
+   <aside class="syllabus"><div id="savedCount"></div><ol id="lessonList"></ol></aside>
+   <div class="exercise">
+    <div id="round"></div>
+    <h2 id="cue" aria-live="polite"></h2><p id="how"></p>
+    <div id="mirror"><span id="handPlaceholder">✧</span></div>
+    <div id="lessonProgress"></div>
+    <div id="sampleTrack"><div id="sampleFill"></div></div>
+    <output id="feedback"></output>
+    <div class="choices"><button id="redo">重采上一次</button><button id="take" hidden>已复位，继续</button><button id="resumePlay" class="gold">开始采集</button></div>
+   </div>
+  </div>
+  <div class="studyFoot"><small>手型特征与相对位移只保存在此浏览器，不录制影像或声音</small><input id="recordFile" type="file" accept=".json,application/json" hidden><button id="importTakes">导入记录</button><button id="exportTakes">导出记录</button><button id="forget">清除记录</button></div>
+ </div>
+</section>
 <div id="flip" aria-hidden="true"><div class="backface"><b>✧</b>Noël</div><div class="frontface"><img alt=""></div></div>
 <div id="notice" role="status"></div>
-<dialog><button id="closeBtn" aria-label="关闭"><svg><use href="#close"/></svg></button><h2>我的相册</h2><p>照片只在本页显示，刷新后恢复示例。</p><div id="strip"></div><div class="actions"><button id="choose" class="gold">选择照片</button><button id="reset">恢复示例</button></div>
-<input type="file" id="files" hidden multiple accept="image/*"></dialog>
+<dialog aria-labelledby="albumTitle"><button id="closeBtn" aria-label="关闭"><svg><use href="#close"/></svg></button><h2 id="albumTitle">我的相册</h2>
+<p>点击缩略图单独替换，或一次选择最多 14 张。<br>照片不足时会自动重复，刷新后恢复示例。</p><div id="strip"></div><div class="actions"><button id="choose" class="gold">批量选择照片</button><button id="reset">恢复示例</button></div>
+<input type="file" id="files" hidden multiple accept="image/*"><input type="file" id="singleFile" hidden accept="image/*"></dialog>
 <video muted playsinline hidden></video><audio src="assets/soundtrack.mp3" preload="auto"></audio>
-<script src="head.js"></script><script src="tree.js"></script><script src="film.js"></script><script src="scene.js"></script><script src="controls.js"></script>
+<script src="head.js"></script><script src="tree.js"></script><script src="film.js"></script><script src="orbit.js"></script><script src="scene.js"></script><script src="gestures.js"></script><script src="hand-motion.js"></script><script src="hand-view.js"></script><script src="controls.js"></script>
 </body></html>

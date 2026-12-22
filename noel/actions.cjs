@@ -18,28 +18,13 @@ module.exports=async(p,snap)=>{
  console.log('photos',await p.evaluate(()=>photos.length))
  spot=await p.evaluate(()=>spots[0]);await p.mouse.move(spot.x,spot.y);await p.mouse.down();await snap('landscape',900);await p.mouse.up()
  await p.waitForTimeout(760);await p.click('#gather');await p.waitForTimeout(1400)
-  await p.evaluate(async()=>{const h=await loadHands();console.log('model',h.detectForVideo(document.querySelector('canvas'),performance.now()).landmarks.length)})
-
- await p.evaluate(()=>{
-  let points=Array.from({length:21},()=>({x:.5,y:.8}))
-  const pose=(n,time)=>{
-   points[4]={x:.26,y:.53}
-   for(let i of [8,12,16,20]){
-    let x=.39+(i-8)*.02
-    points[i-3]={x,y:.6};points[i-2]={x,y:.47};points[i]={x,y:n==='fist'||n==='point'&&i>8?.68:.24}
-   }
-   if(n==='pinch')points[4]={x:.38,y:.255}
-   classify(points,time);classify(points,time+280)
-  }
-  function check(ok,message){if(!ok)throw Error(message)}
-  pose('palm',1000);check(target===1,'open')
-  pose('point',1400);check(flyUntil>t,'follow')
-  pose('pinch',1800);check(chosen!==-1,'open photo')
-  pose('palm',2200);check(chosen===-1,'close photo')
-  pose('fist',3000);check(target===0,'gather')
-  console.log('synthetic gestures passed')
+ await p.evaluate(async()=>{
+  const h=await loadHands()
+  const result=await h.detectForVideo(document.querySelector('canvas'),performance.now())
+  console.log('model',result.landmarks.length,'worker',!!h.background)
  })
 
+ await require('./gesture-tests.cjs')(p)
  await show()
  await p.setViewportSize({width:1024,height:768});await snap('tablet')
 }

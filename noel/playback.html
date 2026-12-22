@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8">
+<title>星愿圣诞 · 手势回放</title>
+<style>
+/*style*/
+aside,footer{position:fixed;z-index:9;border:1px solid #c0d8ff38;background:#05132cef;box-shadow:0 12px 50px #02091870;border-radius:17px;color:#f6f6ff}
+aside{top:3vh;left:2vw;width:clamp(230px,21vw,320px);padding:16px;pointer-events:none}
+#handMap{position:static;display:block;margin:12px 0;width:100%;height:auto;border-radius:10px;background:#102340}
+small{color:#a9bfda;font-size:12px}b{color:#ffda91}output{display:block;line-height:1.9;font-variant-numeric:tabular-nums}
+footer{bottom:2vh;left:50%;width:min(96vw,970px);transform:translateX(-50%);padding:12px 18px}
+footer div{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+footer div+div{margin-top:9px}footer button,select{background:#223858;border:0;padding:7px 13px;border-radius:20px;color:#f5f6ff;font:inherit;font-size:14px}
+#play{background:#ffe3ac;color:#19283c;min-width:74px}
+#scrub{flex:1;accent-color:#ffda91;cursor:pointer}
+#elapsed{font-variant-numeric:tabular-nums;font-size:14px}
+@media(max-height:600px){aside{zoom:.77}footer{zoom:.87}}
+</style>
+<body>
+<canvas id="world"></canvas>
+<div id="flip"><div class="backface"><b>✧</b>Noël</div><div class="frontface"><img alt=""></div></div>
+<aside><b>手势回放</b>　<small>关键点重绘 · 无录像</small>
+<canvas id="handMap" width="540" height="312"></canvas>
+<output id="raw">正在载入…</output><output id="action"></output>
+<small id="latency"></small></aside>
+<footer>
+<div><button id="play">播放</button><input id="scrub" aria-label="进度" type="range" min="0" max="35000" step="1" value="12000"><span id="elapsed"></span>
+<select id="rate" aria-label="播放速度"><option value=".25">0.25 倍</option><option value=".5" selected>0.5 倍</option><option value="1">原速</option></select></div>
+<div><button data-seek="0">从头看</button><button data-seek="12000">12 秒 · 来回移动</button><button data-seek="13600">13.6 秒 · 第一次中断</button><button data-seek="16800">16.8 秒 · 第二次中断</button><button data-seek="20200">20.2 秒 · 收拢</button><small>空格暂停　← → 逐帧</small></div>
+</footer>
+<script>
+/*scene*/
+let recorded,heldBy=''
+;(async()=>{
+ const rows=await (await fetch('trace',{cache:'no-store'})).json()
+ const frames=rows.filter(e=>e.kind==='frame'),hands=rows.filter(e=>e.kind==='hand')
+ const meta=rows[0],end=frames.at(-1).ms
+ await Promise.all(sample.map(p=>p.decode()))
+ const map=$('handMap').getContext('2d'),labels={fist:'握拳',edge:'侧掌',palm:'张掌',pinch:'捏合',idle:'过渡',lost:'未识别',point:'食指'}
+ function hand(h){
+  map.clearRect(0,0,540,312)
+  if(!h?.points)return
+  const xy=i=>[(1-h.points[i][0])*498+21,h.points[i][1]*282+15]
+  map.strokeStyle='#9ac7e8';map.lineWidth=4;map.lineJoin='round'
+  for(const ids of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]]){
+   map.beginPath();map.moveTo(...xy(ids[0]));for(const i of ids.slice(1))map.lineTo(...xy(i));map.stroke()
+  }
+  for(let i=0;i<21;i++){const hot=i===4||i===8;map.fillStyle=hot?'#ffca67':'#edf7ff';map.beginPath();map.arc(...xy(i),hot?10:5,0,tau);map.fill()}
+ }
+ const waveMode=/*waveMode*/false
+ if(waveMode){
+  const labels=[[0,'从头看'],[13000,'13 秒 · 张掌'],[20200,'20.2 秒 · 左挥'],[21800,'21.8 秒 · 向右移动'],[25200,'25.2 秒 · 手势变化'],[29000,'29 秒 · 跟踪丢失']]
+  document.querySelectorAll('[data-seek]').forEach((b,i)=>{b.dataset.seek=labels[i][0];b.textContent=labels[i][1]})
+ }
+ let pos=min(waveMode?21800:12000,end),running=true,index=-1,prev=0
+ $('scrub').max=end
+ function size(){
+  W=meta.w;H=meta.h;D=min(1,1800/W);mobile=W<=H
+  canvas.width=W*D;canvas.height=H*D
+  S=mobile?min(H*.482,W*1.11):min(H*.68,W*.61)
+  topY=mobile?H*.125:(H-S)*.437;baseX=(mobile?.52:.666)*W
+  $('flip').style.zoom=innerWidth/W
+  index=-1
+ }
+ size();addEventListener('resize',size)
+ function paint(){
+  const i=max(0,frames.findLastIndex(f=>f.ms<=pos))
+  if(i===index)return
+  index=i;recorded=frames[i]
+  const h=hands.findLast(h=>h.ms<=recorded.ms)
+  hand(h)
+  $('scrub').value=pos
+  $('elapsed').textContent=(pos/1000).toFixed(2)+' / '+(end/1000).toFixed(1)+' 秒'
+  $('raw').textContent='手势判断　'+(labels[h?.raw]||'等待识别')
+  const flick=h?.direction&&h.flick!=null&&recorded.ms-h.ms+h.capture-h.flick<450
+  $('action').textContent='画面响应　'+(recorded.dragging?'捏合旋转':flick?(h.direction<0?'← 向左挥动':'向右挥动 →'):h?.action||'已聚合')
+  $('latency').textContent='识别 '+Math.round(h?.inferenceMs||0)+' ms　帧间隔 '+Math.round(recorded.interval||0)+' ms'
+  t=recorded.ms/1000;dt=0;elfClock=castEnd-27+t
+  ;({spread,yaw,held,focus,target,hover}=recorded)
+  X=mix(baseX,W*.5,ease(spread));Y=topY+(mobile?H*.043:0)*ease(spread)
+  loadRelief=recorded.detail??0
+  c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);night();orbit.scene()
+  if(recorded.tip){
+   const k=S*(mobile?.00039:.000419)*(1-(mobile?.34:.2)*spread)
+   const [x,y]=recorded.tip,[u,v]=film.wandTip(elfClock)
+   c.save();if(recorded.relocating)c.globalAlpha=.42
+   film.elf(c,elfClock,x-u*k,y-v*k,k,1);c.restore()
+   glow(c,sun,x,y,21,.9)
+  }
+  preview()
+ }
+ function setPlay(on){running=on;$('play').textContent=on?'暂停':'播放';prev=0}
+ function seek(ms,run){pos=clamp(ms,0,end);setPlay(run);paint()}
+ $('play').onclick=()=>seek(pos>=end?0:pos,!running)
+ $('scrub').oninput=e=>seek(+e.target.value,false)
+ document.querySelectorAll('[data-seek]').forEach(b=>b.onclick=()=>seek(+b.dataset.seek,true))
+ addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(frames[clamp(index+(e.key==='ArrowLeft'?-1:1),0,frames.length-1)].ms,false)}
+ })
+ function tick(now){
+  if(prev&&running)pos=min(end,pos+min(now-prev,110)*Number($('rate').value))
+  prev=now;paint()
+  if(pos>=end&&running)setPlay(false)
+  requestAnimationFrame(tick)
+ }
+ setPlay(true);requestAnimationFrame(tick)
+})().catch(e=>{$('raw').textContent=e.message;console.error(e)})
+</script></body></html>

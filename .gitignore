@@ -1,0 +1,6 @@
+/星愿圣诞-个人版.html
+星愿圣诞-手势记录*.json
+手势诊断-*.json
+.DS_Store
+node_modules/
+__pycache__/

@@ -361,6 +361,7 @@ var drawTree = (() => {
   }
   // Optional eager initialization when the browser is idle.
   drawTree.prepare = function(makeCanvas){ if (!layers.length) setup(makeCanvas) }
+  drawTree.bow=(c,id)=>bow(c,(id===1||id===2)?ruby:honey);
   drawTree.gift=present; drawTree.ball=(c,i)=>ornament(c,i?honey:ruby);
   return drawTree
 })();

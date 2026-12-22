@@ -6,7 +6,7 @@ const clamp=(v,a=0,b=1)=>min(b,max(v,a)), mix=(a,b,u)=>a+(b-a)*u,ease=v=>(v=clam
 const surface=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h}),film=christmasFilm(surface)
 let seed=382,rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const sample=Array.from({length:3},(_,i)=>{let im=new Image();im.src=['assets/0.jpg','assets/1.jpg','assets/2.jpg'][i];return im})
-let photos=sample, W,H,D,mobile,baseX,topY,S,X,Y,t=0,last=0,dt=0,spread=0,target=0,focus=0,held=-1,chosen=-1,hover=-1,guiding=false,playing=true,handMode=false,fx,fy,px,py,flyUntil=0,trail=[],spots=[],introTime=0
+let W,H,D,mobile,baseX,topY,S,X,Y,t=0,last=0,dt=0,spread=0,target=0,focus=0,held=-1,chosen=-1,hover=-1,guiding=false,playing=true,handMode=false,fx,fy,px,py,flyUntil=0,trail=[],spots=[],introTime=0
 const sprite=(color,flare)=>{
  const o=surface(128),g=o.getContext('2d');let grad=g.createRadialGradient(64,64,0,64,64,64)
  for(let [s,v] of [[0,1],[.07,.85],[.21,.42],[.46,.14],[1,0]])grad.addColorStop(s,'rgba('+color+','+v+')')
@@ -19,7 +19,14 @@ function glow(ctx,s,x,y,r,a=1,h=r){
  if(a<.002||r<=0)return
  let old=ctx.globalAlpha;ctx.globalAlpha=old*min(1,a);ctx.drawImage(s,x-r,y-h,r*2,h*2);ctx.globalAlpha=old
 }
-function dot(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()}
+function dot(ctx,x,y,r,col){
+ ctx.fillStyle=col
+ // Match the circle's area for tiny glints without building a path.
+ if(r<1.38&&ctx===c){
+  const h=.886*r
+  ctx.fillRect(x-h,y-h,2*h,2*h)
+ }else{ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill()}
+}
 function streak(ctx,x,y,x2,y2,w,col){ctx.lineWidth=w;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.stroke()}
 const sky=Array.from({length:870},(_,i)=>[rand(),rand(),rand()**3,rand()*tau,rand()]),
  particles=Array.from({length:3500},(_,i)=>[rand(),rand()*tau,rand()**.6,rand(),rand(),rand()]),
@@ -73,15 +80,35 @@ function pine(){
  }
  g.globalCompositeOperation='source-over'
 }
+// The metal cap and reflections don't change as the ornaments move.
+const baubleImages=[false,true].map(gold=>{
+ const image=surface(144),brush=image.getContext('2d')
+ brush.translate(72,72);brush.scale(3,3)
+ drawTree.ball(brush,gold)
+ return image
+})
+function paintBauble(gold){c.drawImage(baubleImages[+!!gold],-24,-24,48,48)}
 function baubles(){
  for(let [x,y,r,gold] of ornaments){
   if(y>975)continue
   let [a,b,z]=orbitGift(x,y)
   if(z<-.35)continue
-  c.save();c.globalAlpha*=ease((z+.35)/.6);c.translate(a,b);c.scale(r/18,r/18);drawTree.ball(c,gold);c.restore()
+  c.save();c.globalAlpha*=ease((z+.35)/.6);c.translate(a,b);c.scale(r/18,r/18);paintBauble(gold);c.restore()
  }
 }
 pine()
+// Cache the crown once, downsampling to close the tiny gaps between needles.
+const crown=surface(190,226).getContext('2d')
+crown.imageSmoothingQuality='high'
+crown.drawImage(tree,0,0,190,226)
+const coverage=crown.getImageData(0,0,190,226).data
+function crownScale(){return 1-.082*sin(PI*clamp(spread*3))-.033*ease(spread)}
+function treeCovers(x,y){
+ const k=crownScale(),u=(x-X)*1000/S,v=(y-Y)*1000/S
+ if(hypot(u,v)<52)return true
+ const col=Math.floor(95+.18*u/k),row=Math.floor(15+.18*(485+(v-485)/k))
+ return col>=0&&col<190&&row>=0&&row<226&&coverage[(row*190+col)*4+3]>55
+}
 function night(){
  let n=mobile?420:sky.length
  for(let i=0;i<n;i++){
@@ -100,6 +127,7 @@ const spiral=u=>{
 }
 function ribbon(front){
  for(let i=0;i<1540;i++){
+  if(i%3&&particles[i][3]<loadRelief*.68&&i%11)continue
   let u=i/1540,[x,y,z]=spiral(u)
   if(z>0!==front)continue
   let pulse=.5+.5*cos(u*57+t*2.1),p=particles[i],r=p[3]
@@ -114,10 +142,8 @@ function ribbon(front){
   }
  }
 }
-function magicTree(){
- c.save();c.translate(X,Y);c.scale(S/1000,S/1000)
- glow(c,blue,0,679,673,.32,857)
- glow(c,amber,0,1008,536,.38,60);glow(c,blue,0,1016,710,.47,88)
+function groundLight(){
+ c.save();c.globalAlpha=1-ease(spread)
  for(let j=0;j<4;j++){
   c.beginPath();c.ellipse(0,1002,381+j*42,38+j*7,0,0,tau)
   c.strokeStyle=['#ffe4acbd','#ffcf7794','#ecce9757','#bfdbfa40'][j];c.lineWidth=j?1:2;c.stroke()
@@ -127,9 +153,16 @@ function magicTree(){
   glow(c,amber,x,y,1.5+p*6,.45+.3*sin(t*2+i))
   if(i%3===0)glow(c,amber,x*.82,y+u*130,9+p*30,.23*(1-u),.6+p*2)
  }
+ c.restore()
+}
+function magicTree(){
+ c.save();c.translate(X,Y);c.scale(S/1000,S/1000)
+ glow(c,blue,0,679,673,.32,857)
+ glow(c,amber,0,1008,536,.38,60);glow(c,blue,0,1016,710,.47,88)
+ if(spread<1)groundLight()
  c.save();c.globalCompositeOperation='lighter';ribbon(false);c.restore()
- const k=1-.082*sin(PI*clamp(spread*3))
- c.save();c.globalAlpha=1-ease((spread-.14)/.53)
+ const k=crownScale()
+ c.save();c.globalAlpha=1-.76*ease((spread-.14)/.53)
  c.translate(0,485);c.scale(k,k);c.translate(0,-485)
  if(c.globalAlpha>.001){
   c.drawImage(tree,-950/1.8,-150/1.8,1900/1.8,2260/1.8)
@@ -141,7 +174,21 @@ function magicTree(){
   }
  }
  c.restore()
- c.save();c.globalCompositeOperation='lighter';c.globalAlpha=1-.48*spread;ribbon(true);c.restore()
+ c.save();c.globalCompositeOperation='lighter'
+ // Keep the crown legible through the explosion as a lattice of floating needles.
+ if(spread>0){
+  const lit=ease((spread-.14)/.61)
+  for(let i=0;i<lights.length;i++){
+   let [x,y,r,p]=lights[i],blink=.5+.5*sin(p+2.5*t)
+   if(r<loadRelief*.43&&i%6&&i%11)continue
+   x+=lit*16*cos(.72*t+p);y+=lit*13*sin(t*.68+i)
+   c.globalAlpha=lit*(.34+.66*blink)
+   if(i%6===0)glow(c,r>.54?amber:blue,x,y,8+12*r,.65)
+   if(i%11===0)glow(c,r>.52?sun:ice,x,y,4+r*11,.85)
+   else dot(c,x,y,.72+r*1.82,r<.65?'#c4e9ff':'#ffdd9d')
+  }
+ }
+ c.globalAlpha=1-.16*spread;ribbon(true);c.restore()
  const e=ease((spread-.13)/.87)
  // A very short inward breath, followed by rays that travel past the floating photos.
  if(spread>.115&&spread<.95){
@@ -158,14 +205,14 @@ function magicTree(){
   c.restore()
  }
  c.globalCompositeOperation='lighter'
- for(let i=0;i<particles.length;i++){
-  if(!e&&i>840)break
-  let [u,a,r,p,b,d]=particles[i],z=a+yaw+t*(.04+p*.05),v=u*2-1
-  let x=mix(cos(z)*(u*455+39)*(.4+r*.86),cos(z)*sqrt(1-v*v)*r*W/S*620,e)
-  let y=mix(42+u*938,493+v*r*H/S*560+24*sin(z*3+t),e)
-  let pulse=.5+.5*sin(i+t*(.8+2*d)),radius=(.42+2.2*p**4)*(1+e*(.67+1.22*d))
-  c.globalAlpha=(.21+.67*pulse)*(.55+.45*sin(a)**2)
-  if(e>0&&i%12===0)glow(c,b>.44?mist:blue,x,y,radius*4.1,.85*e)
+ for(let i=0;i<841;i++){
+  let [u,a,r,p,b,d]=particles[i]
+  if(p<loadRelief*.75&&i%43)continue
+  const z=a+yaw+t*(.04+p*.05)
+  let x=cos(z)*(u*455+39)*(.4+r*.86)
+  let y=42+u*938
+  let pulse=.5+.5*sin(i+t*(.8+2*d)),radius=.42+2.2*p**4
+  c.globalAlpha=(.21+.67*pulse)*(.55+.45*sin(a)**2)*(1-.78*e)
   if(i%43===0||p>.994)glow(c,b>.23?sun:ice,x,y,radius*(3+3*pulse),.84)
   else dot(c,x,y,radius,b>.37?'#ffe1a2':'#a5dcff')
  }
@@ -175,24 +222,27 @@ function magicTree(){
  c.restore()
 }
 const giftLayout=[[-64,243,57,0],[135,359,63,1],[-164,496,76,3],[44,557,69,0],[223,660,80,0],[-94,762,82,1],[-280,821,88,0],[136,871,87,3],[-309,977,106,0],[-203,959,122,1],[-137,1000,74,3],[227,965,139,0],[333,989,85,1],[132,996,84,2]]
-const layout=[[.19,.32],[.38,.22],[.615,.28],[.82,.36],[.75,.69],[.51,.65],[.27,.69]]
-const portraitLayout=[[.18,.24],[.5,.24],[.82,.27],[.76,.51],[.68,.716],[.31,.70],[.2,.48]]
-// Each photograph has two physical faces. Keep the projection origin at the centre
-// of its own frame so landscape and portrait photos both rotate around their spine.
-const mini=Array.from({length:7},()=>{
- const node=$('flip').cloneNode(true);node.removeAttribute('id');node.className='mini'
- canvas.after(node);return node
-})
-function project(node,i,x,y,w,h,roll,yRotate,pitch,opacity=1){
- const img=node.querySelector('img'),src=photos[i%photos.length].src
- if(img.src!==src)img.src=src
+// One slot per object, stable across changes in depth or rotation.
+const cardCount=7
+const fillSlots=list=>giftLayout.map((_,i)=>list[i%list.length])
+let photos=fillSlots(sample)
+// Lay the print out once at its final size. Move the two faces together
+// with a transform instead of reflowing the image on every animation frame.
+let printPhoto,printWidth,printHeight
+function project(node,photo,x,y,w,h,roll,yRotate,pitch,opacity,finalW,finalH){
  const style=node.style
+ if(printPhoto!==photo){
+  node.querySelector('img').src=photo.src
+  printPhoto=photo
+ }
+ if(finalW!==printWidth||finalH!==printHeight){
+  printWidth=finalW;printHeight=finalH
+  style.width=finalW+'px';style.height=finalH+'px';style.fontSize=min(finalW,finalH)*.145+'px'
+ }
  style.display=opacity>.005?'block':'none'
  style.opacity=clamp(opacity)
- const maxSide=max(w,h)
- style.width=w+'px';style.height=h+'px';style.fontSize=min(w,h)*.145+'px'
  style.setProperty('--shine',abs(sin(yRotate))*.77)
- style.transform='translate3d('+(x-w/2)+'px,'+(y-h/2)+'px,0) perspective('+max(300,2.32*maxSide)+'px) rotateZ('+roll+'rad) rotateX('+pitch+'rad) rotateY('+yRotate+'rad)'
+ style.transform='translate3d('+(x-finalW/2)+'px,'+(y-finalH/2)+'px,0) perspective('+max(300,2.32*max(w,h))+'px) rotateZ('+roll+'rad) rotateX('+pitch+'rad) rotateY('+yRotate+'rad) scale('+w/finalW+','+h/finalH+')'
 }
 function orbitGift(x,y,i){
  const radius=max(abs(x)+10,.38*y+22)
@@ -200,112 +250,103 @@ function orbitGift(x,y,i){
  const z=depth*cos(yaw)-x*sin(yaw)
  return [x*cos(yaw)+depth*sin(yaw),y+.087*(z-depth)+lift*z,z/radius]
 }
-const floatGifts=[[.291,.355],[.492,.28],[.737,.20],[.865,.55],[.65,.695],[.383,.77],[.138,.536]]
-const mobileGifts=[[.327,.312],[.643,.194],[.84,.368],[.61,.555],[.82,.662],[.47,.746],[.16,.623]]
-function field(i){
- const j=i%7,pic=i<7
- const [x,y]=(pic?(mobile?portraitLayout:layout):(mobile?mobileGifts:floatGifts))[j]
- let depth=.44*sin(4.12*i+1.63),dx=(x-.5)*1.91
- let z=depth*cos(yaw)-dx*sin(yaw),xx=dx*cos(yaw)+depth*sin(yaw)
- let zoom=1/(1-.24*z)
- return [W*clamp(.5+.51*xx*zoom+.016*sin(t*.44+i),mobile?.122:.07,mobile?.878:.93),H*clamp(.475+(y-.475)*zoom+lift*z+.019*cos(i*3+t*.64),mobile?.18:.158,mobile?.773:.78),zoom,z]
-}
-function sparks(){
- let amount=ease((spread-.17)/.83)
- if(!amount)return
- // Satellites of coloured glass, each with its own orbit, speed and depth.
- c.save()
- c.globalCompositeOperation='lighter'
- for(let i=0;i<940;i++){
-  let [u,a,r,b,d]=particles[1400+i],angle=a+.08*t+yaw,z=sin(angle)*r
-  let x=X+W*(.08+.32*r)*cos(angle)*amount*(.45+.55*u),y=H*(.145+u*.64+z*.058+z*lift)
-  c.globalAlpha=amount*(.26+.23*sin(t*2+i)+.26*d)
-  glow(c,i%3?ice:sun,x,y,(.8+5*b**3)*(1+z*.37),.9)
- }
- c.globalCompositeOperation='source-over'
- for(let i=0;i<112;i++){
-  let [v,a,r,p,b,d]=particles[i+800],z=a+yaw+t*(.046+p*.053)
-  let depth=sin(z)*r,s=1/(1-depth*.29)
-  let xx=X+cos(z)*(.13+.39*r)*W*s*amount
-  let yy=H*.49+(v-.5)*H*.87*s*amount+H*depth*lift
-  let size=(.003+.011*b**3)*min(W,H)*s
-  c.globalAlpha=(.52+.43*depth)*amount
-  glow(c,i%2?amber:blue,xx,yy,3.8*size,.54)
-  c.save();c.translate(xx,yy);c.rotate(sin(i+t)*.39);c.scale(size/18,size/18)
-  drawTree.ball(c,i%3===0);c.restore()
- }
- c.restore()
-}
-function gifts(){
- let e=ease((spread-.136)/.864),shade=ease(focus)
- sparks()
- spots=[]
- for(let i=0;i<giftLayout.length;i++){
-  let [u,v,w,id]=giftLayout[i],j=i%7,isPhoto=i<7
-  const [gx,gy,gz]=orbitGift(u,v,i),[a,b,zoom,z]=field(i)
-  let x=mix(X+gx*S/1000,a,e)
-  let y=mix(Y+gy*S/1000+(i<8?2*sin(t*1.6+i):0),b,e)
-  let size=mix(w*S/1000*(.88+.14*gz),zoom*(isPhoto?min(W*.147,H*.103):min(W*.107,H*.079))*(.94+.16*sin(4*i+1)),e)
-  let r=mix(i<8?.19*sin(i*3.4+1)+.06*sin(t*1.8+i):0,.26*sin(i*2+1)+.092*cos(i+t*.74),e)
-  let op=i===held?focus:0,hot=i===hover
-  let visible=mix(.16+.84*ease((gz+.32)/.6),1,e)
-  if(hot)size*=1.08
-  let turn=ease((spread-.18-.028*(i%5))/.66)
-  let angle=(i%2?1:-1)*PI*(1-turn)+turn*(.36*sin(t*.67+i)+z*.32)
-  let pitch=.135*cos(t*.56+i)+turn*lift
-  spots.push({x,y,size,r,angle,pitch,visible})
-  c.save();c.globalAlpha=visible
-  glow(c,amber,x,y,size*(hot?1.46:.93),hot?.96:.34)
-  if(isPhoto){
-   if(turn>0){
-    let alpha=ease(turn*5)*(1-ease(op*9))*(1-.67*shade)
-    project(mini[j],i,x,y,size,size*1.25,r,angle,pitch,alpha)
-   }else mini[j].style.display='none'
-  }
-  if(!isPhoto||turn<.29){
-   c.save();c.translate(x,y);c.rotate(r);c.scale(size/59,size/59)
-   if(isPhoto)c.globalAlpha*=1-ease(turn/.29)
-   drawTree.gift(c,id,ease(op*2.6));c.restore()
-  }
-  glow(c,sun,x-size*.28,y-size*.3,size*.18,(.5+.5*sin(t*2.4+i))**3)
-  c.restore()
- }
-}
 function preview(){
  let node=$('flip')
  if(focus<=0||held<0){node.style.display='none';return}
- let {x,y,size,r,angle,pitch}=spots[held],i=held%7,f=ease(focus)
- let p=photos[i%photos.length]
+ let {x,y,size,r,angle,pitch}=spots[held],i=held%cardCount,f=ease(focus)
+ let p=photos[held]
  if(!p.naturalWidth)return
  let w=p.naturalWidth/.94,h=p.naturalHeight/.902,scale=min(W*.8/w,H*.711/h)
  let xx=mix(x,W/2,f),yy=mix(y,H*.49,f)-sin(f*PI)*H*.085
- let loose=held<7&&spread>.73,rot=loose?angle:PI
+ let loose=held<cardCount&&spread>.73,rot=loose?angle:PI
  let turn=loose?PI*2:0,dir=loose?1:(i%2?1:-1)
  const flip=mix(rot,turn,ease(focus*1.08))*dir
  let pop=1+.067*sin(PI*f)
  c.fillStyle='rgba(2,7,23,'+f*.67+')';c.fillRect(0,0,W,H)
  glow(c,amber,xx,yy,H*.58,f*.42)
- project(node,i,xx,yy,mix(size,w*scale,f)*pop,mix(1.25*size,h*scale,f)*pop,
-   r*(1-f)+.145*sin(f*PI),flip,pitch*(1-f)-.22*sin(f*PI),loose?1:ease(focus*5))
+ project(node,p,xx,yy,mix(size,w*scale,f)*pop,mix(1.25*size,h*scale,f)*pop,
+   r*(1-f)+.145*sin(f*PI),flip,pitch*(1-f)-.22*sin(f*PI),loose?1:ease(focus*5),w*scale,h*scale)
  c.globalAlpha=f;c.fillStyle='#fff1ce';c.font='14px "PingFang SC",sans-serif';c.textAlign='center'
  c.fillText('松开，照片回到原处',W/2,H*.91);c.globalAlpha=1
 }
 function perch(){
- return [mix(X-S*(mobile?.279:.31),W*(mobile?.452:.348),ease(spread))+S*.017*cos(t*.97),
- mix(Y+S*.285,H*(mobile?.425:.45),ease(spread))+S*.023*sin(2.2*t),
+ return [mix(X-S*(mobile?.279:.31),W*(mobile?.327:.348),ease(spread))+S*.017*cos(t*.97),
+ mix(Y+S*.285,H*(mobile?.302:.34),ease(spread))+S*.023*sin(2.2*t),
  S*(mobile?.00039:.000419)]
 }
+// Only the recurring illustration is painted off the main thread. The
+// position, wand hit and opacity are still evaluated on every display frame.
+function renderElfWorker(){
+ const film=christmasFilm((w,h)=>new OffscreenCanvas(w,h))
+ let layer
+ onmessage=({data:{size,time,reach}})=>{
+  if(layer?.width!==size)layer=new OffscreenCanvas(size,size)
+  const g=layer.getContext('2d'),k=size/1040
+  g.setTransform(k,0,0,k,510*k,610*k)
+  g.clearRect(-510,-610,1040,1040)
+  const tip=film.elf(g,time,0,0,1,reach)
+  const image=layer.transferToImageBitmap()
+  postMessage({image,tip},[image])
+ }
+}
+function elfPainter(){
+ let worker,stamp,busy=false,paintTime=-Infinity
+ function stop(){
+  worker?.terminate();worker=null
+  stamp?.image.close();stamp=null
+ }
+ if(typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'){
+  const script=[drawHead.toString(),christmasFilm.toString(),'('+renderElfWorker.toString()+')()'].join('\n')
+  const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
+  try{
+   worker=new Worker(url)
+   worker.onmessage=({data})=>{
+    stamp?.image.close()
+    stamp=data;busy=false
+   }
+   worker.onerror=stop
+  }catch{stop()}finally{URL.revokeObjectURL(url)}
+ }
+ return (time,reach)=>{
+  if(worker&&!busy&&time-paintTime>=.028){
+   busy=true;paintTime=time
+   const size=clamp(Math.ceil(S*D*.00050*1040/32)*32,288,1056)
+   worker.postMessage({time,size,reach})
+  }
+  return stamp
+ }
+}
+const elfFrame=elfPainter()
+let wand=null
 function fairy(){
- let follow=t<flyUntil&&!playing
+ const anchored=!!grip?.tip
+ let follow=(anchored||t<flyUntil)&&!playing
  let [tx,ty]=perch()
  let scale=S*(mobile?.00039:.000419)*(1-(mobile?.34:.2)*spread)
- if(follow){
-  const [tipX,tipY]=film.wandTip(elfClock)
-  tx=clamp(px-tipX*scale,340*scale,W-(tipX+43)*scale)
-  ty=clamp(py-tipY*scale,370*scale,H-290*scale)
+ const stamp=elfFrame(elfClock,follow?1:0)
+ let alpha=1,relocate=false
+ if(arrival){
+  const before=arrival.age
+  arrival.age+=min(dt,.048)
+  if(departing()){
+   alpha=1-ease(arrival.age/fadeOut)
+  }else{
+   relocate=before<fadeOut
+   if(relocate)trail=[]
+   alpha=ease((arrival.age-fadeOut)/fadeIn)
+   if(arrival.age>=fadeOut+fadeIn)arrival=null
+  }
  }
- let f=1-exp(-dt*(follow?7:2.6))
+ const flight=follow&&guideFrame(dt)
+ if(follow){
+  const [tipX,tipY]=stamp?.tip??film.wandTip(elfClock)
+  tx=clamp(flight?flight[0]:px,43*scale,W-43*scale)-tipX*scale
+  ty=clamp(flight?flight[1]:py,43*scale,H-43*scale)-tipY*scale
+ }
+ const rate=follow?(aim?58:14):2.6
+ const f=departing()?0:(relocate||anchored||flight)?1:1-exp(-dt*rate)
  fx=mix(fx??tx,tx,f);fy=mix(fy??ty,ty,f)
+ c.save();c.globalAlpha*=alpha
  c.save();c.globalCompositeOperation='lighter'
  for(let j=0;j<245;j++){
   let [u,a,b,d,k]=particles[j],r=scale*(.5+u)*41
@@ -318,12 +359,29 @@ function fairy(){
   glow(c,amber,p.x,p.y,13*a,a*.41);glow(c,sun,p.x,p.y,6*a,a*.96)
  }
  c.restore()
- let [x,y]=film.elf(c,elfClock,fx,fy,scale,follow?1:0)
+ let x,y
+ if(stamp){
+  c.drawImage(stamp.image,fx-510*scale,fy-610*scale,1040*scale,1040*scale)
+  x=fx+stamp.tip[0]*scale;y=fy+stamp.tip[1]*scale
+ }else{
+  ;[x,y]=film.elf(c,elfClock,fx,fy,scale,follow?1:0)
+ }
  trail.push({x,y,t});trail=trail.filter(p=>t-p.t<.84)
- if(follow)glow(c,sun,px,py,14,.84)
+ wand=[x,y]
+ if(aim&&!grip&&held<0&&follow&&!departing())updateHover(x,y)
+ if(follow)glow(c,sun,x,y,hover>=0?24:14,.84)
+ c.restore()
+ if(heldBy==='hand'&&focus<.42){
+  const power=1-focus/.42,o=spots[held]
+  glow(c,sun,x,y,64,power)
+  for(let j=0;j<24;j++){
+   const p=(j/24+focus*2)%1
+   glow(c,amber,mix(x,o.x,p),mix(y,o.y,p)+sin(p*PI)*sin(j*7)*8,5,power)
+  }
+ }
 }
 const music=document.querySelector('audio')
-const castStart=16.65,impact=18.25,castEnd=19.84
+const castStart=15.75,impact=18.25,castEnd=19.84
 function flood(x,y,age){
  if(age<-.07||age>1.4)return
  // Screen coordinates, independent of the character's drawing transform.
@@ -354,6 +412,8 @@ function flood(x,y,age){
 }
 function opening(){
  let T=castStart+introTime,age=T-impact
+ // The waltz enters on the downbeat as the falling star ignites.
+ if(playingMusic)music.volume=musicLevel*(.12+.88*ease((age+.16)/.86))
  let k=min(W/1060,H/1700),ox=W/2-540*k,oy=H/2-958*k
  const [ax,ay]=film.impact(),hx=ox+ax*k,hy=oy+ay*k
  c.fillStyle='rgba(1,7,24,'+(.57*(1-ease((age+.05)/1.26)))+')';c.fillRect(0,0,W,H)
@@ -371,7 +431,7 @@ function opening(){
    let grow=ease((age-.57)/1.01)
    transition??=surface(canvas.width,canvas.height)
    c=transition.getContext('2d');c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H)
-   magicTree();gifts()
+   orbit.scene()
    let edge=Y+S*(grow*1.49-.12)
    c.save();c.globalCompositeOperation='destination-in'
    let grad=c.createLinearGradient(0,edge-S*.13,0,edge+S*.12)
@@ -383,8 +443,17 @@ function opening(){
  film(c,T,k,ox,oy,perch())
  flood(hx,hy,age)
 }
+// Drop the faintest, subpixel lights first on slower displays. Use a
+// rolling frame budget so a single camera or resize stall has no effect.
+let frameCost=1/60,loadRelief=0
 function draw(now){
+ if(body.classList.contains("studying")){last=now;requestAnimationFrame(draw);return}
  dt=min(.09,(now-last)/1000);last=now;t=now/1000
+ if(!playing&&dt>0&&dt<.08){
+  frameCost=mix(frameCost,dt,.07)
+  if(frameCost>.021)loadRelief=min(1,loadRelief+dt*1.4)
+  else if(frameCost<.0175)loadRelief=max(0,loadRelief-dt*.28)
+ }
  c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);night()
  if(playing){
   clockStart??=t
@@ -392,19 +461,18 @@ function draw(now){
   if(introTime>=castEnd-castStart)finishMovie()
  }
  spread=clamp(spread+dt*(target?1:-1)/1.12)
- X=mix(baseX,W*.5,ease(spread));Y=topY
+ X=mix(baseX,W*.5,ease(spread));Y=topY+(mobile?H*.043:0)*ease(spread)
  if(playing)opening()
  else{
   elfClock+=dt
-  if(!down){
-   yaw+=spin*dt;spin*=exp(-4.2*dt);tilt*=exp(-4*dt)
+  if(!down&&!pending&&held<0){
+   yaw+=spin*dt;spin*=exp(-(target?1.95:4.2)*dt);tilt*=exp(-(target?2.9:4)*dt)
    if(!target&&chosen<0)yaw*=exp(-dt*(spread>.02?4.3:1.35))
   }
-  lift=mix(lift,tilt,1-exp(-dt*10))
-  focus=clamp(focus+dt*(chosen>=0?1.54:-2.04))
+  if(held<0)lift=mix(lift,tilt,1-exp(-dt*10))
+  focus=clamp(focus+dt*(chosen>=0?2.12:-3.1))
   if(!focus&&chosen<0)held=-1
-  magicTree();gifts();fairy();preview()
+  orbit.advance(dt);orbit.scene();fairy();preview()
  }
  requestAnimationFrame(draw)
 }
-requestAnimationFrame(draw)
